@@ -98,7 +98,7 @@ local function init(ctx)
 
     local function step()
         local cfg = getCFG()
-        if not cfg.AutoQuestEnabled then state.questStatus = "DESATIVADO"; state.questTarget = nil; return end
+        if not cfg.AutoQuestEnabled then state.questStatus = "OFF"; state.questTarget = nil; return end
 
         local targetMob, done, req = getTarget()
         state.questTarget = targetMob
@@ -111,13 +111,13 @@ local function init(ctx)
             if cfg.AutoQuestAutoAccept then
                 goToNearestNpc(hrp, tonumber(cfg.AutoQuestRange) or 80)
             end
-            state.questStatus = "BUSCANDO NPC"
+            state.questStatus = "FINDING NPC"
             return
         end
 
         -- Busca o mob alvo em LiveNPCs
         local live = G.getLiveFolder()
-        if not live then state.questStatus = "SEM LiveNPCs"; return end
+        if not live then state.questStatus = "LiveNPCs NOT FOUND"; return end
 
         local best, bestD = nil, math.huge
         for _, m in ipairs(live:GetChildren()) do
@@ -140,12 +140,12 @@ local function init(ctx)
             local progress = (req and req > 0)
                 and string.format(" (%d/%d)", done or 0, req)
                 or ""
-            state.questStatus = "ATACANDO " .. targetMob .. progress
+            state.questStatus = "ATTACKING " .. targetMob .. progress
         else
             -- Mob não encontrado no mundo atual — pode precisar trocar de mundo
             if (now() - lastTP) > 5 then
                 lastTP = now()
-                state.questStatus = "PROCURANDO " .. targetMob
+                state.questStatus = "SEARCHING FOR " .. targetMob
             end
         end
     end

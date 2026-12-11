@@ -66,11 +66,11 @@ local function init(ctx)
         local cfg = getCFG()
         local targetUID = tostring(cfg.AutoFeedTarget or "")
         if targetUID == "" then
-            state.feedStatus = "SEM ALVO: escolha um fighter na aba Stars"
+            state.feedStatus = "NO TARGET: select a fighter in Stars"
             return
         end
         isFeedRunning = true
-        state.feedStatus = "BUSCANDO INVENTARIO..."
+        state.feedStatus = "LOADING INVENTORY..."
 
         -- Pega snapshot fresco para garantir dados atualizados
         local snap = nil
@@ -87,7 +87,7 @@ local function init(ctx)
         end
 
         if type(snap) ~= "table" or type(snap.Inventory) ~= "table" then
-            state.feedStatus = "ERRO: sem snapshot"
+            state.feedStatus = "ERROR: snapshot unavailable"
             isFeedRunning = false
             return
         end
@@ -107,13 +107,13 @@ local function init(ctx)
         end
 
         if #uids == 0 then
-            state.feedStatus = "NADA PARA FAZER (sem candidatos)"
+            state.feedStatus = "NOTHING TO FEED (no candidates)"
             isFeedRunning  = false
             state.needsFeed = false
             return
         end
 
-        state.feedStatus = string.format("FAZENDO FEED (%d fighters)...", #uids)
+        state.feedStatus = string.format("FEEDING (%d fighters)...", #uids)
 
         for i = 1, #uids, 10 do
             local batch = {}
@@ -127,7 +127,7 @@ local function init(ctx)
         rollsSinceFeed  = 0
         isFeedRunning   = false
         state.needsFeed = false
-        state.feedStatus = string.format("CONCLUIDO (%d fighters enviados)", #uids)
+        state.feedStatus = string.format("DONE (%d fighters sent)", #uids)
         state.feedLastTime = os.clock()
     end
 

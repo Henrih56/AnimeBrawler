@@ -10,16 +10,16 @@ local function init(page, ctx, farm, starsModule, clicker, trial, UI, state)
 
     -- ── Auto Stars ──────────────────────────────────────────────────
     local _, mainBody = UI.makeSection(page, "Auto Stars", "rbxassetid://6031068426")
-    UI.makeToggle(mainBody, "Ativado",   "AutoStarsEnabled", "Abre stars automaticamente", getCFG)
+    UI.makeToggle(mainBody, "Enabled",   "AutoStarsEnabled", "Automatically opens stars", getCFG)
     UI.makeSlider(mainBody, "Delay (s)", "AutoStarsDelay",   0.3, 10, 0.1, 1, "", getCFG)
 
-    local statusLbl = UI.makeLabel(mainBody, "Status: DESATIVADO", T.Muted)
+    local statusLbl = UI.makeLabel(mainBody, "Status: OFF", T.Muted)
     statusLbl.Font = F.Bold; statusLbl.TextSize = 13
-    local lastLbl   = UI.makeLabel(mainBody, "Ultima: -",          T.TextSub)
-    local countLbl  = UI.makeLabel(mainBody, "Total: 0 aberturas", T.TextSub)
+    local lastLbl   = UI.makeLabel(mainBody, "Last: -",          T.TextSub)
+    local countLbl  = UI.makeLabel(mainBody, "Total: 0 opens", T.TextSub)
 
     -- ── Selecionar Star ─────────────────────────────────────────────
-    local _, selBody = UI.makeSection(page, "Selecionar Star", "rbxassetid://6031068426")
+    local _, selBody = UI.makeSection(page, "Select Star", "rbxassetid://6031068426")
 
     local starBtnRefs = {}
     local function refreshBtns()
@@ -45,8 +45,8 @@ local function init(page, ctx, farm, starsModule, clicker, trial, UI, state)
 
     -- ── Auto Feed ───────────────────────────────────────────────────
     local _, feedBody = UI.makeSection(page, "Auto Feed", "rbxassetid://6031225808")
-    UI.makeToggle(feedBody, "Auto Feed",     "AutoFeedEnabled",   "Feed automatico quando mochila encher", getCFG)
-    UI.makeSlider(feedBody, "Threshold (%)", "AutoFeedThreshold", 10, 100, 5, 0, "% da mochila para disparar o feed", getCFG)
+    UI.makeToggle(feedBody, "Auto Feed",     "AutoFeedEnabled",   "Feeds fighters when the inventory fills up", getCFG)
+    UI.makeSlider(feedBody, "Threshold (%)", "AutoFeedThreshold", 10, 100, 5, 0, "Inventory percentage before feeding", getCFG)
 
     -- Manter raridade minima
     local rarCard = mk("Frame", {
@@ -61,7 +61,7 @@ local function init(page, ctx, farm, starsModule, clicker, trial, UI, state)
     }, rarCard)
     mk("TextLabel", {
         BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 16), LayoutOrder = 1,
-        Font = F.Semi, Text = "Manter raridade >=", TextColor3 = T.Text,
+        Font = F.Semi, Text = "Keep rarity >=", TextColor3 = T.Text,
         TextSize = 13, TextXAlignment = Enum.TextXAlignment.Left,
     }, rarCard)
 
@@ -102,7 +102,7 @@ local function init(page, ctx, farm, starsModule, clicker, trial, UI, state)
     -- ── Picker do Fighter Alvo ──────────────────────────────────────
     mk("TextLabel", {
         BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 16), LayoutOrder = 3,
-        Font = F.Semi, Text = "Fighter alvo do Feed:", TextColor3 = T.Text,
+        Font = F.Semi, Text = "Feed target:", TextColor3 = T.Text,
         TextSize = 12, TextXAlignment = Enum.TextXAlignment.Left,
     }, rarCard)
 
@@ -118,7 +118,7 @@ local function init(page, ctx, farm, starsModule, clicker, trial, UI, state)
     local pickerBtn = mk("TextButton", {
         Size = UDim2.new(1, -44, 1, 0), LayoutOrder = 1,
         BackgroundColor3 = Color3.fromRGB(28, 28, 36),
-        Text = "  Nenhum fighter selecionado",
+        Text = "  No fighter selected",
         TextColor3 = T.TextSub, Font = F.Reg, TextSize = 11,
         TextXAlignment = Enum.TextXAlignment.Left, AutoButtonColor = false,
     }, pickerRow)
@@ -184,7 +184,7 @@ local function init(page, ctx, farm, starsModule, clicker, trial, UI, state)
         if displayText then
             pickerBtn.Text = "  " .. displayText
         else
-            pickerBtn.Text = uid ~= "" and ("  UID: " .. uid) or "  Nenhum fighter selecionado"
+            pickerBtn.Text = uid ~= "" and ("  UID: " .. uid) or "  No fighter selected"
             pickerBtn.TextColor3 = uid ~= "" and T.Warn or T.TextSub
         end
     end
@@ -203,7 +203,7 @@ local function init(page, ctx, farm, starsModule, clicker, trial, UI, state)
                 BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 36),
                 Font = F.Reg, TextColor3 = T.TextSub, TextSize = 11,
                 TextXAlignment = Enum.TextXAlignment.Center, TextWrapped = true,
-                Text = "Nenhum fighter encontrado.\nClique em ⟳ para buscar da mochila.",
+                Text = "No fighters found.\nPress refresh to check your inventory.",
             }, pickerList)
             return
         end
@@ -290,7 +290,7 @@ local function init(page, ctx, farm, starsModule, clicker, trial, UI, state)
         local countInfo = mk("TextLabel", {
             BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 20), LayoutOrder = 0,
             Font = F.Semi, TextColor3 = T.TextSub, TextSize = 10,
-            Text = string.format("  %d fighters na mochila", #inv),
+            Text = string.format("  %d fighters in inventory", #inv),
             TextXAlignment = Enum.TextXAlignment.Left,
         }, pickerList)
     end
@@ -349,7 +349,7 @@ local function init(page, ctx, farm, starsModule, clicker, trial, UI, state)
     refreshBtn.MouseButton1Click:Connect(fetchAndRefresh)
 
     -- Botao manual de feed
-    local feedManualBtn = UI.makeButton(feedBody, "Fazer Feed Agora", T.Blue or Color3.fromRGB(50, 110, 220), function()
+    local feedManualBtn = UI.makeButton(feedBody, "Feed Now", T.Blue or Color3.fromRGB(50, 110, 220), function()
         if starsModule.doFeed then
             task.spawn(starsModule.doFeed)
         end
@@ -357,7 +357,7 @@ local function init(page, ctx, farm, starsModule, clicker, trial, UI, state)
 
     -- Labels de status
     local feedStatusLbl = UI.makeLabel(feedBody, "Feed: -",          T.TextSub)
-    local feedCountLbl  = UI.makeLabel(feedBody, "Mochila: -/-",     T.TextSub)
+    local feedCountLbl  = UI.makeLabel(feedBody, "Inventory: -/-", T.TextSub)
     local feedNeedsLbl  = UI.makeLabel(feedBody, "",                  T.Warn)
     state.feedStatusLbl = feedStatusLbl
 
@@ -401,12 +401,12 @@ local function init(page, ctx, farm, starsModule, clicker, trial, UI, state)
         while state.RUNNING and page.Parent do
             -- Stars status
             if getCFG().AutoStarsEnabled then
-                statusLbl.Text      = "Status: ABRINDO"
+                statusLbl.Text      = "Status: OPENING"
                 statusLbl.TextColor3 = T.Good
-                lastLbl.Text        = "Ultima: " .. (state.lastOpenedStar or "-")
-                countLbl.Text       = "Total: " .. (state.starOpenCount or 0) .. " aberturas"
+                lastLbl.Text        = "Last: " .. (state.lastOpenedStar or "-")
+                countLbl.Text       = "Total: " .. (state.starOpenCount or 0) .. " opens"
             else
-                statusLbl.Text      = "Status: DESATIVADO"
+                statusLbl.Text      = "Status: OFF"
                 statusLbl.TextColor3 = T.Muted
             end
 
@@ -415,15 +415,15 @@ local function init(page, ctx, farm, starsModule, clicker, trial, UI, state)
             local invM = state.invMax   or 0
             if invM > 0 then
                 local pct = (invC / invM) * 100
-                feedCountLbl.Text = string.format("Mochila: %d/%d  (%.0f%%)", invC, invM, pct)
+                feedCountLbl.Text = string.format("Inventory: %d/%d  (%.0f%%)", invC, invM, pct)
                 feedCountLbl.TextColor3 = pct >= (tonumber(getCFG().AutoFeedThreshold) or 90)
                     and T.Warn or T.Good
             else
-                feedCountLbl.Text = "Mochila: aguardando snapshot..."
+                feedCountLbl.Text = "Inventory: waiting for snapshot..."
             end
 
             if state.needsFeed then
-                feedNeedsLbl.Text = "⚠ Mochila cheia! Feed pendente."
+                feedNeedsLbl.Text = "Inventory full! Feed pending."
             else
                 feedNeedsLbl.Text = ""
             end

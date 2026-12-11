@@ -5,27 +5,27 @@ local function init(page, ctx, farm, stars, clicker, trialModule, UI, state)
     local T, F   = UI.T, UI.F
 
     local _, mainBody = UI.makeSection(page, "Auto Trial", "rbxassetid://6031068433")
-    UI.makeToggle(mainBody,"Ativado",          "AutoTrialEnabled",     "Entra e completa trials automaticamente", getCFG)
-    UI.makeToggle(mainBody,"Apertar Botao Auto","AutoTrialPressButton","Aperta Continue ao limpar a wave",         getCFG)
+    UI.makeToggle(mainBody,"Enabled",          "AutoTrialEnabled",     "Automatically enters and clears trials", getCFG)
+    UI.makeToggle(mainBody,"Auto Continue",    "AutoTrialPressButton","Continues after clearing a wave",        getCFG)
 
-    local statusLbl = UI.makeLabel(mainBody,"Status: DESATIVADO",T.Muted)
+    local statusLbl = UI.makeLabel(mainBody,"Status: OFF",T.Muted)
     statusLbl.Font=F.Bold; statusLbl.TextSize=13
     local roomLbl = UI.makeLabel(mainBody,"Room: -",     T.TextSub)
-    local waveLbl = UI.makeLabel(mainBody,"Inimigos: -", T.TextSub)
-    local btnLbl  = UI.makeLabel(mainBody,"Botao: -",    T.TextSub)
+    local waveLbl = UI.makeLabel(mainBody,"Enemies: -", T.TextSub)
+    local btnLbl  = UI.makeLabel(mainBody,"Button: -",  T.TextSub)
 
     UI.makeSlider(mainBody,"Attack Delay (s)",      "AutoTrialAttackDelay",0.03,0.5,0.01,2,"",getCFG)
-    UI.makeSlider(mainBody,"Delay apos limpar (s)", "AutoTrialButtonDelay",0.1, 3.0,0.1, 1,"",getCFG)
-    UI.makeSlider(mainBody,"Range de deteccao",     "AutoTrialRange",      30,  400,10,  0,"",getCFG)
+    UI.makeSlider(mainBody,"Clear Delay (s)", "AutoTrialButtonDelay",0.1, 3.0,0.1, 1,"",getCFG)
+    UI.makeSlider(mainBody,"Detection Range", "AutoTrialRange",      30,  400,10,  0,"",getCFG)
 
-    local _, actBody = UI.makeSection(page,"Acoes Manuais","rbxassetid://6031225819")
-    UI.makeButton(actBody,"Apertar Botao (Enter)",T.Blue,function()
+    local _, actBody = UI.makeSection(page,"Manual Actions","rbxassetid://6031225819")
+    UI.makeButton(actBody,"Enter Trial",T.Blue,function()
         if R.TrialAction then
             pcall(function() R.TrialAction:FireServer("Enter") end)
-            btnLbl.Text="Botao: enviado"
+            btnLbl.Text="Button: sent"
         end
     end)
-    UI.makeButton(actBody,"Voltar (Return)",Color3.fromRGB(100,40,50),function()
+    UI.makeButton(actBody,"Return",Color3.fromRGB(100,40,50),function()
         if R.TrialAction then pcall(function() R.TrialAction:FireServer("Return") end) end
     end)
 
@@ -36,14 +36,14 @@ local function init(page, ctx, farm, stars, clicker, trialModule, UI, state)
             local lp = ctx.LP
             local room = tonumber(lp:GetAttribute("TrialRoom") or 0) or 0
             if ts=="FIGHTING" then
-                statusLbl.Text="Status: LUTANDO"; statusLbl.TextColor3=T.Good
+                statusLbl.Text="Status: FIGHTING"; statusLbl.TextColor3=T.Good
                 roomLbl.Text="Room: "..room
             elseif ts=="GOING" then
-                statusLbl.Text="Status: INDO"; statusLbl.TextColor3=T.Warn
+                statusLbl.Text="Status: MOVING"; statusLbl.TextColor3=T.Warn
             elseif ts=="WAITING" then
-                statusLbl.Text="Status: AGUARDANDO"; statusLbl.TextColor3=T.Muted
+                statusLbl.Text="Status: WAITING"; statusLbl.TextColor3=T.Muted
             else
-                statusLbl.Text="Status: "..(getCFG().AutoTrialEnabled and "ATIVO" or "DESATIVADO")
+                statusLbl.Text="Status: "..(getCFG().AutoTrialEnabled and "ON" or "OFF")
                 statusLbl.TextColor3=getCFG().AutoTrialEnabled and T.Blue or T.Muted
             end
             task.wait(0.3)

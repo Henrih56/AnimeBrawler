@@ -28,12 +28,12 @@ local function init(ctx)
 
     local function step()
         local cfg = getCFG()
-        if not cfg.AutoCastleEnabled then state.castleStatus = "DESATIVADO"; return end
+        if not cfg.AutoCastleEnabled then state.castleStatus = "OFF"; return end
         resolve()
         if not CastleRemote then return end
 
         local cs = castleState
-        if not cs then state.castleStatus = "AGUARDANDO DADOS"; return end
+        if not cs then state.castleStatus = "WAITING FOR DATA"; return end
 
         local phase = cs.Phase or ""
         -- Expõe dados de wave/fase para a UI
@@ -54,19 +54,19 @@ local function init(ctx)
                     end
                 end
             end
-            state.castleStatus = "ATACANDO"
+            state.castleStatus = "ATTACKING"
         elseif phase == "CARD_SELECTION" and cfg.AutoCastleAutoChoose then
             local cards = cs.Cards or {}
             if #cards > 0 then
                 pcall(function() CastleRemote:FireServer("ChooseCard", cards[1].Id) end)
-                state.castleStatus = "ESCOLHENDO CARTA"
+                state.castleStatus = "CHOOSING CARD"
             else
-                state.castleStatus = "AGUARDANDO CARTAS"
+                state.castleStatus = "WAITING FOR CARDS"
             end
         elseif phase == "" or phase == "WAITING" then
-            state.castleStatus = "AGUARDANDO"
+            state.castleStatus = "WAITING"
         else
-            state.castleStatus = "FASE: " .. phase
+            state.castleStatus = "PHASE: " .. phase
         end
     end
 

@@ -41,7 +41,7 @@ local function init(ctx)
 
     local function step()
         local cfg = getCFG()
-        if not cfg.AutoRaidEnabled then state.raidStatus = "DESATIVADO"; return end
+        if not cfg.AutoRaidEnabled then state.raidStatus = "OFF"; return end
         resolveRaid()
         if not (RaidStateObj and R.Action) then return end
 
@@ -68,7 +68,7 @@ local function init(ctx)
                     end
                 end
             end
-            state.raidStatus = "ATACANDO"
+            state.raidStatus = "ATTACKING"
         elseif portalOk and not isIn then
             -- Vai ao portal
             local portal = getPortal()
@@ -76,9 +76,9 @@ local function init(ctx)
             if portal and hrp then
                 pcall(function() hrp.CFrame = CFrame.new(portal.Position + Vector3.new(0,3,0)) end)
             end
-            state.raidStatus = "INDO AO PORTAL"
+            state.raidStatus = "MOVING TO PORTAL"
         else
-            state.raidStatus = "AGUARDANDO"
+            state.raidStatus = "WAITING"
         end
     end
 

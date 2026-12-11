@@ -11,51 +11,51 @@ local function init(page, ctx, farm, stars, clicker, trial, UI, state)
 
     -- General
     local _, g = sec("General", "rbxassetid://6031068420")
-    tog(g, "Auto Farm",       "Enabled",        "Teleporta e ataca mobs automaticamente")
-    tog(g, "Auto Teleport",   "AutoTeleport",   "Teleporta proximo ao alvo")
-    tog(g, "Attack Remote",   "UseAttackRemote","Usa Action:FireServer para atacar")
-    tog(g, "Auto Equip Best", "AutoEquipBest",  "Equipa o melhor fighter disponivel")
-    tog(g, "Use DPC",         "UseDPC",         "Dispara DPC junto ao ataque")
+    tog(g, "Auto Farm",       "Enabled",        "Automatically targets and attacks nearby enemies")
+    tog(g, "Auto Teleport",   "AutoTeleport",   "Teleports close to the target")
+    tog(g, "Attack Remote",   "UseAttackRemote","Sends attacks through the Action remote")
+    tog(g, "Auto Equip Best", "AutoEquipBest",  "Equips your strongest fighters")
+    tog(g, "Use DPC",         "UseDPC",         "Sends DPC alongside each attack")
     tog(g, "Lock Camera",     "LockCamera",     "")
 
     -- Auto Clicker & Rapid Click
     local _, cl = sec("Auto Clicker & Rapid Click", "rbxassetid://6031225819")
-    tog(cl, "Auto Clicker",  "AutoClickerEnabled", "Clica automaticamente no mouse")
-    sli(cl, "CPS",           "AutoClickerCPS",     1, 60, 1, 0, "Cliques por segundo")
-    tog(cl, "Rapid Click",   "RapidFireEnabled",   "Spam do botao DPC em alta velocidade")
-    sli(cl, "Rapid Delay(s)","RapidFireDelay",     0.001, 0.1, 0.001, 3, "Delay entre disparos")
-    UI.makeButton(cl, "Ativar AutoClicker no Servidor", T.Blue, function()
+    tog(cl, "Auto Clicker",  "AutoClickerEnabled", "Clicks automatically")
+    sli(cl, "CPS",           "AutoClickerCPS",     1, 60, 1, 0, "Clicks per second")
+    tog(cl, "Rapid Click",   "RapidFireEnabled",   "Rapidly presses the DPC button")
+    sli(cl, "Rapid Delay (s)","RapidFireDelay",    0.001, 0.1, 0.001, 3, "Time between clicks")
+    UI.makeButton(cl, "Enable Server Auto Clicker", T.Blue, function()
         clicker.forceEnable()
     end)
 
     -- Tuning
     local _, tu = sec("Tuning", "rbxassetid://6031225808")
-    sli(tu, "Farm Distance",    "FarmDist",   2,   20,   1,    0, "Studs ate o alvo")
+    sli(tu, "Farm Distance",    "FarmDist",   2,   20,   1,    0, "Distance from target in studs")
     sli(tu, "Attack Delay (s)", "AttackDelay",0.03, 0.5, 0.01, 2, "")
     sli(tu, "Teleport Delay(s)","TPDelay",    0,    0.5, 0.01, 2, "")
-    sli(tu, "Max Distance",     "MaxDist",    50,  5000, 50,   0, "Distancia maxima do alvo")
+    sli(tu, "Max Distance",     "MaxDist",    50,  5000, 50,   0, "Maximum target distance")
 
     -- Fighter Mode
     local _, fm = sec("Fighter Mode", "rbxassetid://6031068416")
-    tog(fm, "Fighter Mode",          "FighterModeEnabled",    "Fighters atacam sem teleportar o player")
+    tog(fm, "Fighter Mode",          "FighterModeEnabled",    "Fighters attack without teleporting you")
     sli(fm, "Range (studs)",         "FighterModeRange",       20,  600,  10,   0, "")
     sli(fm, "Max Targets",           "FighterModeMaxTargets",  1,   20,   1,    0, "")
-    sli(fm, "Delay entre ataques(s)","FighterModeDelay",       0.05, 1.0, 0.05, 2, "")
+    sli(fm, "Attack Delay (s)",      "FighterModeDelay",       0.05, 1.0, 0.05, 2, "")
 
     -- Fighter status label
     local fmCard = mk("Frame",{BackgroundColor3=T.Card,BorderSizePixel=0,
         Size=UDim2.new(1,0,0,0),AutomaticSize=Enum.AutomaticSize.Y},fm)
     UI.corner(fmCard,8); UI.padding(fmCard,10,10,14,14)
-    state.fighterStatusLbl = UI.makeLabel(fmCard, "Fighter Mode: desativado", T.TextSub)
+    state.fighterStatusLbl = UI.makeLabel(fmCard, "Fighter Mode: off", T.TextSub)
 
     -- Target (multi-select)
     local _, tg = sec("Target", "rbxassetid://6031225819")
-    local selLbl = UI.makeLabel(tg, "Selecionados: Nearest (todos)", T.TextSub)
+    local selLbl = UI.makeLabel(tg, "Selected: Nearest (all)", T.TextSub)
 
     local function getSelText()
         local sel = getCFG().SelectedMobs
-        if type(sel)~="table" or #sel==0 then return "Selecionados: Nearest (todos)" end
-        return "Selecionados: "..table.concat(sel,", ").." ("..#sel..")"
+        if type(sel)~="table" or #sel==0 then return "Selected: Nearest (all)" end
+        return "Selected: "..table.concat(sel,", ").." ("..#sel..")"
     end
     local function isSel(name)
         local sel = getCFG().SelectedMobs
@@ -88,7 +88,7 @@ local function init(page, ctx, farm, stars, clicker, trial, UI, state)
         -- Botao Nearest
         local allBtn = mk("TextButton",{Size=UDim2.new(1,0,0,30),LayoutOrder=0,
             BackgroundColor3=(#getCFG().SelectedMobs==0) and T.Accent or T.Card,
-            Text="  Nearest (todos)",TextColor3=(#getCFG().SelectedMobs==0) and T.Bg or T.Text,
+            Text="  Nearest (all)",TextColor3=(#getCFG().SelectedMobs==0) and T.Bg or T.Text,
             Font=F.Semi,TextSize=12,TextXAlignment=Enum.TextXAlignment.Left,
             AutoButtonColor=false},holder)
         UI.corner(allBtn,7)
@@ -139,7 +139,7 @@ local function init(page, ctx, farm, stars, clicker, trial, UI, state)
         TextColor3=T.Text,Font=F.Semi,TextSize=12,AutoButtonColor=false},btnRow)
     UI.corner(refBtn,7)
     local clrBtn = mk("TextButton",{Size=UDim2.new(0.5,-4,1,0),
-        BackgroundColor3=Color3.fromRGB(28,28,36),Text="Limpar",
+        BackgroundColor3=Color3.fromRGB(28,28,36),Text="Clear",
         TextColor3=T.Text,Font=F.Semi,TextSize=12,AutoButtonColor=false},btnRow)
     UI.corner(clrBtn,7)
 

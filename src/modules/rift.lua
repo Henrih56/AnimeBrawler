@@ -35,7 +35,7 @@ local function init(ctx)
 
     local function step()
         local cfg = getCFG()
-        if not cfg.AutoRiftEnabled then state.riftStatus = "DESATIVADO"; return end
+        if not cfg.AutoRiftEnabled then state.riftStatus = "OFF"; return end
         resolveRift()
         if not (RiftStateObj and R.Action) then return end
 
@@ -61,15 +61,15 @@ local function init(ctx)
                     end
                 end
             end
-            state.riftStatus = "ATACANDO"
+            state.riftStatus = "ATTACKING"
         elseif portalOk and not isIn then
             local portal = getPortal(); local hrp = G.getHRP()
             if portal and hrp then
                 pcall(function() hrp.CFrame = CFrame.new(portal.Position + Vector3.new(0,3,0)) end)
             end
-            state.riftStatus = "INDO AO PORTAL"
+            state.riftStatus = "MOVING TO PORTAL"
         else
-            state.riftStatus = "AGUARDANDO"
+            state.riftStatus = "WAITING"
         end
     end
 

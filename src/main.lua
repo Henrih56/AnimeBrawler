@@ -14,7 +14,7 @@ local function load(path)
         return chunk()
     end)
     if not ok then
-        warn("[Lunar Farm] Falha ao carregar " .. path .. ": " .. tostring(result))
+        warn("[Lunar Farm] Failed to load " .. path .. ": " .. tostring(result))
         return nil
     end
     return result
@@ -28,7 +28,7 @@ local Game    = load("core/game.lua")     -- getMobList, getNearestMob, etc
 local UI      = load("core/ui.lua")       -- T, F, makeToggle, makeSlider, etc
 
 if not (Config and Utils and Remotes and Game and UI) then
-    warn("[Lunar Farm] Falha ao carregar core. Abortando.")
+    warn("[Lunar Farm] Failed to load core. Aborting.")
     return
 end
 
@@ -72,7 +72,7 @@ local snapshotInit = load("modules/snapshot.lua")
 
 if type(farmInit) ~= "function" or type(starsInit) ~= "function"
     or type(clickInit) ~= "function" or type(trialInit) ~= "function" then
-    warn("[Lunar Farm] Falha ao carregar modulos principais. Abortando.")
+    warn("[Lunar Farm] Failed to load required modules. Aborting.")
     return
 end
 
@@ -100,7 +100,7 @@ end
 ctx.BASE = BASE  -- passa BASE para main_window carregar pages
 local mainWindowInit = load("pages/main_window.lua")
 if type(mainWindowInit) ~= "function" then
-    warn("[Lunar Farm] Pagina principal indisponivel. Abortando.")
+    warn("[Lunar Farm] Main window unavailable. Aborting.")
     return
 end
 mainWindowInit(ctx, farm, stars, clicker, trial, UI, state)

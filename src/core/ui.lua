@@ -41,17 +41,10 @@ UI.F = {
     Mono  = Enum.Font.RobotoMono,
 }
 
--- ── Icones (asset IDs publicos) ──────────────────────────────────────
+-- ── Icones (identificadores internos, sem dependencia de imagens externas) ──
 UI.ICO = {
-    farm     = "rbxassetid://6031068420",
-    targets  = "rbxassetid://6031225819",
-    stars    = "rbxassetid://6031068426",
-    trial    = "rbxassetid://6031068433",
-    raid     = "rbxassetid://6031068416",
-    rift     = "rbxassetid://6031068430",
-    castle   = "rbxassetid://6031068418",
-    quest    = "rbxassetid://6031225808",
-    settings = "rbxassetid://6031225814",
+    farm="AF", targets="TG", stars="ST", trial="TR", raid="RD",
+    rift="RF", castle="CS", quest="QS", settings="SET",
 }
 
 -- ── Primitivos ──────────────────────────────────────────────────────
@@ -82,6 +75,16 @@ end
 -- ── Widgets ─────────────────────────────────────────────────────────
 local T, F = UI.T, UI.F
 
+function UI.makeIcon(parent, imageId, fallback, size, color)
+    return UI.mk("TextLabel", {
+        BackgroundTransparency=1, Size=UDim2.new(1,0,1,0),
+        Font=F.Bold, Text=type(imageId)=="string" and not imageId:find("rbxassetid://",1,true)
+            and imageId or fallback, TextColor3=color or T.TextSub,
+        TextSize=math.min(size, 11), TextXAlignment=Enum.TextXAlignment.Center,
+        TextYAlignment=Enum.TextYAlignment.Center,
+    }, parent)
+end
+
 function UI.makeCard(parent)
     local c = UI.mk("Frame", {
         BackgroundColor3 = T.Card, BorderSizePixel = 0,
@@ -107,12 +110,9 @@ function UI.makeSection(parent, titleText, iconId)
 
     local xOff = 0
     if iconId then
-        UI.mk("ImageLabel", {
-            BackgroundTransparency=1,
-            Size=UDim2.new(0,12,0,12),
-            AnchorPoint=Vector2.new(0,0.5), Position=UDim2.new(0,0,0.5,0),
-            Image=iconId, ImageColor3=T.Accent, ScaleType=Enum.ScaleType.Fit,
-        }, hdr)
+        local iconHolder = UI.mk("Frame", {BackgroundTransparency=1,
+            Size=UDim2.new(0,12,0,12), Position=UDim2.new(0,0,0.5,-6)}, hdr)
+        UI.makeIcon(iconHolder, titleText:sub(1,1):upper(), "", 12, T.Accent)
         xOff = 16
     end
     UI.mk("TextLabel", {

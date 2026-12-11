@@ -66,10 +66,7 @@ local function init(ctx, farm, stars, clicker, trial, UI, state)
     local lg = Instance.new("UIGradient")
     lg.Color = ColorSequence.new({ColorSequenceKeypoint.new(0,T.Accent),ColorSequenceKeypoint.new(1,T.AccentB)})
     lg.Rotation=45; lg.Parent=logoBg
-    mk("ImageLabel",{BackgroundTransparency=1,Size=UDim2.new(0,18,0,18),
-        AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.new(0.5,0,0.5,0),
-        Image="rbxassetid://6031068420",ImageColor3=T.White,
-        ScaleType=Enum.ScaleType.Fit,ZIndex=12},logoBg)
+    UI.makeIcon(logoBg, UI.ICO.farm, "F", 18, T.White)
 
     mk("TextLabel",{BackgroundTransparency=1,Position=UDim2.new(0,48,0,5),
         Size=UDim2.new(0,180,0,18),Font=F.Title,Text="Lunar Farm",
@@ -154,10 +151,7 @@ local function init(ctx, farm, stars, clicker, trial, UI, state)
             item.nameLbl.Font       = on and F.Semi or F.Reg
             TweenSvc:Create(item.iconBg,TweenInfo.new(0.12),{
                 BackgroundColor3=on and T.Accent or T.Card}):Play()
-            if item.iconRef then
-                local prop = item.iconRef:IsA("ImageLabel") and "ImageColor3" or "TextColor3"
-                item.iconRef[prop] = on and T.White or T.TextSub
-            end
+            item.iconRef.TextColor3 = on and T.White or T.TextSub
             item.page.Visible = on
         end
     end
@@ -190,24 +184,15 @@ local function init(ctx, farm, stars, clicker, trial, UI, state)
             BackgroundColor3=T.Card,BorderSizePixel=0},btn)
         UI.corner(iconBg,7)
 
-        local iconRef
-        if type(icon)=="string" and icon:find("rbxassetid://") then
-            iconRef = mk("ImageLabel",{BackgroundTransparency=1,
-                Size=UDim2.new(0,16,0,16),AnchorPoint=Vector2.new(0.5,0.5),
-                Position=UDim2.new(0.5,0,0.5,0),Image=icon,
-                ImageColor3=T.TextSub,ScaleType=Enum.ScaleType.Fit},iconBg)
-        else
-            iconRef = mk("TextLabel",{BackgroundTransparency=1,Size=UDim2.new(1,0,1,0),
-                Font=F.Bold,Text=icon,TextColor3=T.TextSub,TextSize=12,
-                TextXAlignment=Enum.TextXAlignment.Center},iconBg)
-        end
+        local iconRef = UI.makeIcon(iconBg, icon, name:sub(1,1):upper(), 16)
 
         local nameLbl = mk("TextLabel",{BackgroundTransparency=1,
             Position=UDim2.new(0,34,0,0),Size=UDim2.new(1,-34,1,0),
             Font=F.Semi,Text=name,TextColor3=T.TextSub,TextSize=12,
             TextXAlignment=Enum.TextXAlignment.Left},btn)
 
-        local entry = {name=name,page=page,btn=btn,nameLbl=nameLbl,iconBg=iconBg,iconRef=iconRef}
+        local entry = {name=name,page=page,btn=btn,nameLbl=nameLbl,iconBg=iconBg,
+            iconRef=iconRef}
         table.insert(sideItems,entry)
         btn.MouseButton1Click:Connect(function() setSideActive(name) end)
         btn.MouseEnter:Connect(function()
@@ -226,12 +211,12 @@ local function init(ctx, farm, stars, clicker, trial, UI, state)
     makeSideGroup("Automation")
     local starsPage   = makeSideItem(ICO.stars,   "Auto Stars")
     local trialPage   = makeSideItem(ICO.trial,   "Auto Trial")
-    makeSideGroup("Eventos")
+    makeSideGroup("Events")
     local raidPage    = makeSideItem(ICO.raid,    "Auto Raid")
     local riftPage    = makeSideItem(ICO.rift,    "Auto Rift")
     local castlePage  = makeSideItem(ICO.castle,  "Auto Castle")
     local questPage   = makeSideItem(ICO.quest,   "Auto Quest")
-    makeSideGroup("Sistema")
+    makeSideGroup("System")
     local miscPage    = makeSideItem(ICO.settings,"Settings")
 
     -- Sidebar footer
@@ -262,13 +247,13 @@ local function init(ctx, farm, stars, clicker, trial, UI, state)
             return chunk()
         end)
         if not ok then
-            warn("[Lunar Farm] Falha ao carregar " .. path .. ": " .. tostring(fn))
+            warn("[Lunar Farm] Failed to load " .. path .. ": " .. tostring(fn))
         elseif type(fn) ~= "function" then
-            warn("[Lunar Farm] " .. path .. " nao retornou uma funcao")
+            warn("[Lunar Farm] " .. path .. " did not return a function")
         else
             local ran, err = pcall(fn, page, ctx, farm, stars, clicker, trial, UI, state,
                 table.unpack(args, 1, args.n))
-            if not ran then warn("[Lunar Farm] Erro na pagina " .. path .. ": " .. tostring(err)) end
+            if not ran then warn("[Lunar Farm] Page error " .. path .. ": " .. tostring(err)) end
         end
     end
 
@@ -309,7 +294,7 @@ local function init(ctx, farm, stars, clicker, trial, UI, state)
         task.spawn(function()
             while state.RUNNING and gui.Parent do
                 local ok, err = pcall(fn)
-                if not ok then warn("[Lunar Farm] Erro no loop: " .. tostring(err)) end
+                if not ok then warn("[Lunar Farm] Loop error: " .. tostring(err)) end
                 task.wait(delay)
             end
         end)

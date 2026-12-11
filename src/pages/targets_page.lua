@@ -95,7 +95,7 @@ local function init(page, ctx, farm, stars, clicker, trial, UI, state)
         end
         if #order==0 then
             local e=mk("TextLabel",{BackgroundTransparency=1,Size=UDim2.new(1,0,0,24),
-                Font=F.Reg,Text="Nenhum mob em Workspace.LiveNPCs",
+                Font=F.Reg,Text="No enemies in Workspace.LiveNPCs",
                 TextColor3=T.Muted,TextSize=12,TextXAlignment=Enum.TextXAlignment.Left,
                 TextWrapped=true},listHolder)
             table.insert(mobBtns,e)
