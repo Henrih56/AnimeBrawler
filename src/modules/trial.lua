@@ -17,14 +17,18 @@ local function init(ctx)
     local waveClear = false
     local btnSent   = false
     local lastClear = 0
+    local lastMenuEnter = -math.huge
+    local menuEnterAt = nil
+    local lastPortalMove = -math.huge
 
     local function getSecsUntilNext()
         local ts = RS:FindFirstChild("TrialState")
         if not ts then return nil end
         local nextAt = ts:GetAttribute("NextAt")
-        if not nextAt then return nil end
+        if type(nextAt) ~= "number" then return nil end
         local ok, t = pcall(function() return WS:GetServerTimeNow() end)
-        return nextAt - (ok and t or 0)
+        if not ok then return nil end
+        return math.max(0, math.ceil(nextAt - t))
     end
 
     local function getPortal()
@@ -41,16 +45,17 @@ local function init(ctx)
 
     local function step()
         local cfg = getCFG()
+        local secs = getSecsUntilNext()
+        state.nextTrialSeconds = secs
         if not cfg.AutoTrialEnabled then
-            state.trialState = "IDLE"; return
+            state.trialState = "IDLE"; menuEnterAt = nil; return
         end
-        if not R.Action then return end
 
         local activeId = LP:GetAttribute("ActiveTrialId")
         local inLobby  = LP:GetAttribute("InTrialLobby") == true
-        local secs     = getSecsUntilNext()
 
         if activeId then
+            menuEnterAt = nil
             state.trialState = "FIGHTING"
             waveClear = false
 
@@ -91,30 +96,31 @@ local function init(ctx)
             end
 
         elseif inLobby then
+            menuEnterAt = nil
             state.trialState = "GOING"
 
         elseif secs ~= nil then
-            if secs <= 10 and secs > 0 then
+            if secs <= 60 then
                 state.trialState = "GOING"
-                local portal = getPortal(); local hrp = G.getHRP()
-                if portal and hrp then
-                    pcall(function()
-                        hrp.CFrame = CFrame.lookAt(portal.Position + Vector3.new(0,3,10), portal.Position)
-                    end)
+                local n = now()
+                if R.TrialAction and not menuEnterAt and n - lastMenuEnter >= 3 then
+                    local ok = pcall(function() R.TrialAction:FireServer("MenuEnter") end)
+                    if ok then lastMenuEnter = n; menuEnterAt = n end
                 end
-            elseif secs <= 0 then
-                state.trialState = "GOING"
-                local deadline = now() + 15
-                local portal = getPortal()
-                while not LP:GetAttribute("ActiveTrialId") and now() < deadline do
-                    local hrp = G.getHRP()
+                -- MenuEnter is the same request as the game's teleport menu.
+                -- Without a lobby/active attribute after 3s, try the physical portal.
+                if (not R.TrialAction or (menuEnterAt and n - menuEnterAt >= 3))
+                    and n - lastPortalMove >= 2 then
+                    local portal, hrp = getPortal(), G.getHRP()
                     if portal and hrp then
-                        pcall(function() hrp.CFrame = CFrame.new(portal.Position + Vector3.new(0,3,0)) end)
-                        if R.TrialAction then pcall(function() R.TrialAction:FireServer("Enter") end) end
+                        local ok = pcall(function()
+                            hrp.CFrame = CFrame.new(portal.Position + Vector3.new(0,3,0))
+                        end)
+                        if ok then lastPortalMove = n end
                     end
-                    task.wait(0.2)
                 end
             else
+                menuEnterAt = nil
                 state.trialState = "WAITING"
             end
         else

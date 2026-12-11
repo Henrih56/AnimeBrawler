@@ -10,6 +10,7 @@ local function init(page, ctx, farm, stars, clicker, trialModule, UI, state)
 
     local statusLbl = UI.makeLabel(mainBody,"Status: OFF",T.Muted)
     statusLbl.Font=F.Bold; statusLbl.TextSize=13
+    local timerLbl = UI.makeLabel(mainBody,"Next trial: --:--",T.TextSub)
     local roomLbl = UI.makeLabel(mainBody,"Room: -",     T.TextSub)
     local waveLbl = UI.makeLabel(mainBody,"Enemies: -", T.TextSub)
     local btnLbl  = UI.makeLabel(mainBody,"Button: -",  T.TextSub)
@@ -21,8 +22,8 @@ local function init(page, ctx, farm, stars, clicker, trialModule, UI, state)
     local _, actBody = UI.makeSection(page,"Manual Actions","rbxassetid://6031225819")
     UI.makeButton(actBody,"Enter Trial",T.Blue,function()
         if R.TrialAction then
-            pcall(function() R.TrialAction:FireServer("Enter") end)
-            btnLbl.Text="Button: sent"
+            local ok = pcall(function() R.TrialAction:FireServer("MenuEnter") end)
+            btnLbl.Text=ok and "Button: sent" or "Button: failed"
         end
     end)
     UI.makeButton(actBody,"Return",Color3.fromRGB(100,40,50),function()
@@ -32,6 +33,12 @@ local function init(page, ctx, farm, stars, clicker, trialModule, UI, state)
     -- Atualiza labels
     task.spawn(function()
         while state.RUNNING and page.Parent do
+            local seconds = state.nextTrialSeconds
+            if type(seconds) == "number" then
+                timerLbl.Text = string.format("Next trial: %02d:%02d", math.floor(seconds / 60), seconds % 60)
+            else
+                timerLbl.Text = "Next trial: --:--"
+            end
             local ts = state.trialState or "IDLE"
             local lp = ctx.LP
             local room = tonumber(lp:GetAttribute("TrialRoom") or 0) or 0

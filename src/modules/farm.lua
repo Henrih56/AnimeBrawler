@@ -15,6 +15,7 @@ local function init(ctx)
     local attackId    = 0
     local fighterIdx  = 1
     local lastFighter = 0
+    local teleportedTarget = nil
 
     local function equipBest()
         local cfg = getCFG()
@@ -44,10 +45,11 @@ local function init(ctx)
         local tpos = G.getModelPos(target)
         if not (hrp and tpos) then return end
         local dist = tonumber(cfg.FarmDist) or 7
-        pcall(function()
+        local ok = pcall(function()
             hrp.CFrame = CFrame.lookAt(tpos + Vector3.new(0,0,math.max(2,dist)), tpos)
         end)
-        lastTP = now()
+        if ok then lastTP = now() end
+        return ok
     end
 
     local function fighterStep()
@@ -70,18 +72,32 @@ local function init(ctx)
 
     local function farmStep()
         local cfg = getCFG()
-        if cfg.FighterModeEnabled then fighterStep(); return end
-        if not cfg.Enabled then state.currentTarget = nil; return end
+        if cfg.FighterModeEnabled then
+            state.currentTarget = nil; teleportedTarget = nil
+            fighterStep(); return
+        end
+        if not cfg.Enabled then
+            state.currentTarget = nil; teleportedTarget = nil
+            return
+        end
         if cfg.AutoTrialEnabled and (state.trialState == "FIGHTING" or state.trialState == "GOING") then return end
         R.resolve()
         if not R.Action then return end
         equipBest()
-        local mob = G.getNearestMob(cfg.SelectedMobs, tonumber(cfg.MaxDist) or 1200)
-        state.currentTarget = mob
-        if not mob or not mob.Parent then
-            state.currentTarget = nil; return
+        local mob = state.currentTarget
+        if not (G.isAliveModel(mob) and G.isMobSelected(mob.Name, cfg.SelectedMobs)) then
+            mob = G.getNearestMob(cfg.SelectedMobs, tonumber(cfg.MaxDist) or 1200)
         end
-        teleportNear(mob)
+        state.currentTarget = mob
+        if not mob then
+            teleportedTarget = nil
+            return
+        end
+        if not cfg.AutoTeleport then
+            teleportedTarget = nil
+        elseif teleportedTarget ~= mob and teleportNear(mob) then
+            teleportedTarget = mob
+        end
         local n = now()
         if (n - lastAttack) >= (tonumber(cfg.AttackDelay) or 0.12) then
             sendAttack(mob); sendDPC(); lastAttack = n
