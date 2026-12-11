@@ -163,7 +163,7 @@ local function init(ctx, farm, stars, clicker, trial, UI, state)
     end
 
     local function makeSideGroup(title)
-        sideOrder += 1
+        sideOrder = sideOrder + 1
         local lbl = mk("TextLabel",{BackgroundTransparency=1,
             Size=UDim2.new(1,-16,0,22),Font=F.Bold,Text=title:upper(),
             TextColor3=T.Accent,TextSize=9,
@@ -172,7 +172,7 @@ local function init(ctx, farm, stars, clicker, trial, UI, state)
     end
 
     local function makeSideItem(icon,name)
-        sideOrder += 1
+        sideOrder = sideOrder + 1
         local page = mk("ScrollingFrame",{Visible=false,BackgroundTransparency=1,
             Size=UDim2.new(1,0,1,0),CanvasSize=UDim2.new(0,0,0,0),
             AutomaticCanvasSize=Enum.AutomaticSize.Y,ScrollBarThickness=3,
@@ -236,10 +236,10 @@ local function init(ctx, farm, stars, clicker, trial, UI, state)
 
     -- Sidebar footer
     do
-        sideOrder+=1
+        sideOrder = sideOrder + 1
         mk("Frame",{BackgroundColor3=T.StrokeL,BorderSizePixel=0,
             Size=UDim2.new(1,-16,0,1),LayoutOrder=sideOrder},sidebar)
-        sideOrder+=1
+        sideOrder = sideOrder + 1
         local row = mk("Frame",{BackgroundTransparency=1,Size=UDim2.new(1,0,0,38),
             LayoutOrder=sideOrder},sidebar)
         UI.padding(row,4,0,10,8)

@@ -150,8 +150,8 @@ local function init(ctx)
 
         local ok = pcall(function() R.Action:FireServer("Gacha", opt[1], opt[2]) end)
         if ok then
-            openCount      += 1
-            rollsSinceFeed += 1
+            openCount      = openCount + 1
+            rollsSinceFeed = rollsSinceFeed + 1
             state.lastOpenedStar = opt[3]
             state.starOpenCount  = openCount
 

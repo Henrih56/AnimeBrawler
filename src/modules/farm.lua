@@ -27,7 +27,7 @@ local function init(ctx)
     local function sendAttack(target)
         if not (R.Action and target) then return false end
         if not getCFG().UseAttackRemote then return false end
-        attackId += 1
+        attackId = attackId + 1
         return pcall(function() R.Action:FireServer("AttackTarget", target) end)
     end
 

@@ -53,7 +53,7 @@ local function init(page, ctx, farm, stars, clicker, trial, UI, state)
                 g={name=m.Name,count=0,minDist=math.huge,hp=0,maxhp=0,model=m}
                 groups[m.Name]=g; table.insert(order,g)
             end
-            g.count+=1
+            g.count = g.count + 1
             if hrp then
                 local p = G.getModelPos(m)
                 if p then
