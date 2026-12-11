@@ -1,0 +1,16 @@
+# Roblox
+*.rbxl
+*.rbxlx
+*.rbxm
+
+# Backup antigo
+auto_farm.lua
+_tmp_patch.ps1
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
