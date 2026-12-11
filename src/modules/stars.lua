@@ -98,11 +98,11 @@ local function init(ctx)
 
         for _, f in ipairs(inv) do
             local uid = tostring(f.UID or "")
-            if uid == "" or uid == targetUID then continue end
-            if f.Starter or f.Equipped or f.Locked then continue end
-            local rank = RARITY_RANK[tostring(f.Rarity or "Common")] or 1
-            if rank < keepRank then
-                table.insert(uids, uid)
+            if uid ~= "" and uid ~= targetUID and not f.Starter and not f.Equipped and not f.Locked then
+                local rank = RARITY_RANK[tostring(f.Rarity or "Common")] or 1
+                if rank < keepRank then
+                    table.insert(uids, uid)
+                end
             end
         end
 

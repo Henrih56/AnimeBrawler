@@ -104,11 +104,7 @@ local function init(ctx)
         local out = {}
         for _, f in ipairs(snap.Inventory) do
             local uid = tostring(f.UID or "")
-            if uid == "" then continue end
-            if not includeAll then
-                -- Para o picker de alvo: inclui tudo (mesmo equipados)
-                -- Para listar candidatos de feed: exclui starter/equipped/locked
-            end
+            if uid ~= "" then
             local lvl = tonumber(f.Level or 1) or 1
             table.insert(out, {
                 uid      = uid,
@@ -120,6 +116,7 @@ local function init(ctx)
                 locked   = f.Locked   == true,
                 display  = string.format("[%s] %s  Lv%d", f.Rarity or "?", displayName(f), lvl),
             })
+            end -- uid ~= ""
         end
         -- Ordena: raridade desc, depois nivel desc, depois nome
         table.sort(out, function(a, b)
@@ -140,11 +137,11 @@ local function init(ctx)
         local out = {}
         for _, f in ipairs(snap.Inventory) do
             local uid = tostring(f.UID or "")
-            if uid == "" or uid == tostring(targetUID or "") then continue end
-            if f.Starter or f.Equipped or f.Locked then continue end
-            local rank = RARITY_RANK[tostring(f.Rarity or "Common")] or 1
-            if rank < keepRank then
-                table.insert(out, uid)
+            if uid ~= "" and uid ~= tostring(targetUID or "") and not f.Starter and not f.Equipped and not f.Locked then
+                local rank = RARITY_RANK[tostring(f.Rarity or "Common")] or 1
+                if rank < keepRank then
+                    table.insert(out, uid)
+                end
             end
         end
         return out
