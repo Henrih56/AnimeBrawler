@@ -1,45 +1,35 @@
 -- pages/settings_page.lua
 local function init(page, ctx, farm, stars, clicker, trial, UI, state)
     local getCFG = ctx.getCFG
-    local R      = ctx.remotes
-    local G      = ctx.game
-    local T, F   = UI.T, UI.F
+    local T = UI.T
 
-    -- Remotes
-    local _, remBody = UI.makeSection(page,"Remotes","rbxassetid://6031225808")
-    local remotesLbl = UI.makeLabel(remBody,"Loading...",T.TextSub)
-    remotesLbl.TextWrapped=true; remotesLbl.Size=UDim2.new(1,0,0,0); remotesLbl.AutomaticSize=Enum.AutomaticSize.Y
-    UI.makeButton(remBody,"Refresh Remotes",T.Card,function()
-        R.resolve()
-        local lines = {
-            "Action: "      ..(R.Action      and R.Action:GetFullName()      or "NOT FOUND"),
-            "TrialAction: " ..(R.TrialAction and R.TrialAction:GetFullName() or "not found"),
-            "GetSnapshot: " ..(R.GetSnapshot and R.GetSnapshot:GetFullName() or "not found"),
-            "StarRequest: " ..(R.StarRequest  and R.StarRequest:GetFullName()  or "not found"),
-            "RaidAction: "  ..(R.RaidAction   and R.RaidAction:GetFullName()   or "not found"),
-            "RiftAction: "  ..(R.RiftAction   and R.RiftAction:GetFullName()   or "not found"),
-            "CastleAction: "..(R.CastleAction  and R.CastleAction:GetFullName()  or "not found"),
-            "CheckFreeAC: " ..(R.CheckFreeAutoClickerGroup and R.CheckFreeAutoClickerGroup:GetFullName() or "not found"),
-        }
-        remotesLbl.Text = table.concat(lines, "\n")
-    end)
+    local _, actBody = UI.makeSection(page,"Actions","rbxassetid://6031225819")
+    local function row()
+        local container = UI.mk("Frame", {
+            BackgroundTransparency=1, Size=UDim2.new(1,0,0,34),
+        }, actBody)
+        UI.mk("UIListLayout", {
+            FillDirection=Enum.FillDirection.Horizontal,
+            Padding=UDim.new(0,8), SortOrder=Enum.SortOrder.LayoutOrder,
+        }, container)
+        return container
+    end
+    local function action(parent, text, color, callback)
+        local button = UI.makeButton(parent, text, color, callback)
+        button.Size = UDim2.new(0.5,-4,1,0)
+        return button
+    end
 
-    -- Pastas
-    local _, pastaBody = UI.makeSection(page,"Folders","rbxassetid://6031225808")
-    local folderLbl  = UI.makeLabel(pastaBody,"LiveNPCs: -",       T.TextSub)
-    local fighterLbl = UI.makeLabel(pastaBody,"PlayerFighters: -", T.TextSub)
-    folderLbl.TextWrapped=true;  folderLbl.Size=UDim2.new(1,0,0,0);  folderLbl.AutomaticSize=Enum.AutomaticSize.Y
-    fighterLbl.TextWrapped=true; fighterLbl.Size=UDim2.new(1,0,0,0); fighterLbl.AutomaticSize=Enum.AutomaticSize.Y
-
-    -- Acoes Rapidas
-    local _, actBody = UI.makeSection(page,"Quick Actions","rbxassetid://6031225819")
-    UI.makeButton(actBody,"Equip Best Fighter",T.Card,function()
+    local tools = row()
+    action(tools,"Equip Best",T.Card,function()
         farm.equipBest()
     end)
-    UI.makeButton(actBody,"Enable Server Auto Clicker",T.Blue,function()
+    action(tools,"Enable Auto Clicker",T.Card,function()
         clicker.forceEnable()
     end)
-    UI.makeButton(actBody,"Stop All",Color3.fromRGB(120,30,40),function()
+
+    local controls = row()
+    local stop = action(controls,"Stop All",T.Card,function()
         local cfg = getCFG()
         cfg.Enabled=false; cfg.AutoStarsEnabled=false; cfg.AutoTrialEnabled=false
         cfg.AutoRaidEnabled=false; cfg.AutoRiftEnabled=false
@@ -49,7 +39,8 @@ local function init(page, ctx, farm, stars, clicker, trial, UI, state)
         state.RUNNING = false
         clicker.disableServer()
     end)
-    UI.makeButton(actBody,"Destroy GUI",Color3.fromRGB(180,50,60),function()
+    stop.TextColor3 = T.Bad
+    local close = action(controls,"Close UI",T.Card,function()
         if state.gui and state.gui.Parent then
             state.RUNNING = false
             clicker.disableServer()
@@ -57,30 +48,7 @@ local function init(page, ctx, farm, stars, clicker, trial, UI, state)
             state.gui:Destroy()
         end
     end)
-
-    -- Notas
-    local _, notasBody = UI.makeSection(page,"Notes","rbxassetid://6031225808")
-    local function note(t)
-        local l = UI.makeLabel(notasBody,t,T.Muted)
-        l.TextWrapped=true; l.Size=UDim2.new(1,0,0,0); l.AutomaticSize=Enum.AutomaticSize.Y
-    end
-    note("- Client-side executor script. Run it in your executor.")
-    note("- Fighter Mode attacks enemies in range without teleporting you.")
-    note("- Insert minimizes or restores the window.")
-    note("- If DPC causes errors, disable it and use Attack only.")
-
-    -- Atualiza pastas e remotes periodicamente
-    task.spawn(function()
-        while state.RUNNING and page.Parent do
-            pcall(function()
-                local live = G.getLiveFolder()
-                local pf   = G.getMyFighterFolder()
-                folderLbl.Text  = "LiveNPCs: "..(live and live:GetFullName() or "NOT FOUND")
-                fighterLbl.Text = "PlayerFighters: "..(pf and pf:GetFullName() or "not found")
-            end)
-            task.wait(2)
-        end
-    end)
+    close.TextColor3 = T.Bad
 end
 
 return init
