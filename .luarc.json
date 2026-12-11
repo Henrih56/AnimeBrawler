@@ -1,0 +1,23 @@
+{
+  "diagnostics.globals": [
+    "game",
+    "task",
+    "Enum",
+    "Instance",
+    "Color3",
+    "ColorSequence",
+    "ColorSequenceKeypoint",
+    "CFrame",
+    "Vector2",
+    "Vector3",
+    "UDim",
+    "UDim2",
+    "TweenInfo",
+    "loadstring",
+    "getgenv",
+    "gethui",
+    "mouse1click",
+    "mouse1press",
+    "mouse1release"
+  ]
+}

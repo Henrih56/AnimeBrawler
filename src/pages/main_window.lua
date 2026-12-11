@@ -255,13 +255,20 @@ local function init(ctx, farm, stars, clicker, trial, UI, state)
     -- ── Carrega paginas ──────────────────────────────────────────────
     local BASE = ctx.BASE or ""
     local function loadPage(path, page, ...)
+        local args = table.pack(...)
         local ok, fn = pcall(function()
-            return loadstring(game:HttpGet(BASE .. path, true))()
+            local chunk, compileError = loadstring(game:HttpGet(BASE .. path, true), "Lunar Farm/" .. path)
+            if not chunk then error(compileError, 0) end
+            return chunk()
         end)
-        if ok and fn then
-            pcall(fn, page, ctx, farm, stars, clicker, trial, UI, state, ...)
+        if not ok then
+            warn("[Lunar Farm] Falha ao carregar " .. path .. ": " .. tostring(fn))
+        elseif type(fn) ~= "function" then
+            warn("[Lunar Farm] " .. path .. " nao retornou uma funcao")
         else
-            warn("[Lunar Farm] Falha ao carregar " .. path)
+            local ran, err = pcall(fn, page, ctx, farm, stars, clicker, trial, UI, state,
+                table.unpack(args, 1, args.n))
+            if not ran then warn("[Lunar Farm] Erro na pagina " .. path .. ": " .. tostring(err)) end
         end
     end
 
@@ -301,7 +308,8 @@ local function init(ctx, farm, stars, clicker, trial, UI, state)
     local function loopWhile(fn, delay)
         task.spawn(function()
             while state.RUNNING and gui.Parent do
-                pcall(fn)
+                local ok, err = pcall(fn)
+                if not ok then warn("[Lunar Farm] Erro no loop: " .. tostring(err)) end
                 task.wait(delay)
             end
         end)
@@ -331,7 +339,7 @@ local function init(ctx, farm, stars, clicker, trial, UI, state)
     -- Camera lock
     RunService.RenderStepped:Connect(function()
         local cfg = getCFG()
-        if not (cfg.Enabled and cfg.LockCamera) then return end
+        if not (state.RUNNING and gui.Parent and cfg.Enabled and cfg.LockCamera) then return end
         local ct = state.currentTarget
         if not ct or not ct.Parent then return end
         local cam = game.Workspace.CurrentCamera

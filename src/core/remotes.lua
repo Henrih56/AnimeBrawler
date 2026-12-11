@@ -36,7 +36,8 @@ end
 
 function R.resolve()
     -- Nao re-resolve se ja tiver tudo
-    if R.Action and R.TrialAction and R.GetSnapshot and R.CheckFreeAutoClickerGroup then return end
+    if R.Action and R.TrialAction and R.GetSnapshot and R.CheckFreeAutoClickerGroup
+        and R.StarRequest and R.RaidAction and R.RiftAction and R.CastleAction then return end
 
     -- Localiza GameRemotes
     R.GameRemotes = RS:FindFirstChild("GameRemotes")
@@ -74,13 +75,15 @@ end
 
 function R.fire(remote, ...)
     if not remote then return false end
-    local ok, err = pcall(function() remote:FireServer(...) end)
+    local args = table.pack(...)
+    local ok, err = pcall(function() remote:FireServer(table.unpack(args, 1, args.n)) end)
     return ok, err
 end
 
 function R.invoke(remote, ...)
     if not remote then return nil end
-    local ok, res = pcall(function() return remote:InvokeServer(...) end)
+    local args = table.pack(...)
+    local ok, res = pcall(function() return remote:InvokeServer(table.unpack(args, 1, args.n)) end)
     return ok and res or nil
 end
 

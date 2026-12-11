@@ -70,8 +70,8 @@ local function init(ctx)
 
     local function farmStep()
         local cfg = getCFG()
-        if not cfg.Enabled then return end
         if cfg.FighterModeEnabled then fighterStep(); return end
+        if not cfg.Enabled then state.currentTarget = nil; return end
         if cfg.AutoTrialEnabled and (state.trialState == "FIGHTING" or state.trialState == "GOING") then return end
         R.resolve()
         if not R.Action then return end

@@ -121,6 +121,8 @@ local function init(page, ctx, farm, stars, clicker, trial, UI, state)
                 statusLbl.TextColor3 = getCFG().Enabled and T.Good or T.Warn
             else
                 targetLbl.Text="Target: -"; hpLbl.Text="HP: -"; distLbl.Text="Distance: -"
+                statusLbl.Text = "Status: IDLE"
+                statusLbl.TextColor3 = T.Warn
             end
             task.wait(0.5)
         end

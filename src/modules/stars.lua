@@ -155,7 +155,7 @@ local function init(ctx)
             state.lastOpenedStar = opt[3]
             state.starOpenCount  = openCount
 
-            if cfg.AutoFeedEnabled and state.invMax > 0 then
+            if cfg.AutoFeedEnabled and (state.invMax or 0) > 0 then
                 local est = state.invCount + (rollsSinceFeed * 2)
                 if (est / state.invMax * 100) >= (tonumber(cfg.AutoFeedThreshold) or 90) then
                     state.needsFeed = true

@@ -8,7 +8,10 @@ local BASE = "https://raw.githubusercontent.com/Henrih56/AnimeBrawler/main/src/"
 
 local function load(path)
     local ok, result = pcall(function()
-        return loadstring(game:HttpGet(BASE .. path, true))()
+        local source = game:HttpGet(BASE .. path, true)
+        local chunk, compileError = loadstring(source, "Lunar Farm/" .. path)
+        if not chunk then error(compileError, 0) end
+        return chunk()
     end)
     if not ok then
         warn("[Lunar Farm] Falha ao carregar " .. path .. ": " .. tostring(result))
@@ -31,6 +34,7 @@ end
 
 -- Estado compartilhado entre modulos
 local state = {
+    RUNNING       = true,
     trialState    = "IDLE",
     trialWaveClear= false,
     trialBtnSent  = false,
@@ -66,7 +70,8 @@ local castleInit   = load("modules/castle.lua")
 local questInit    = load("modules/quest.lua")
 local snapshotInit = load("modules/snapshot.lua")
 
-if not (farmInit and starsInit and clickInit and trialInit) then
+if type(farmInit) ~= "function" or type(starsInit) ~= "function"
+    or type(clickInit) ~= "function" or type(trialInit) ~= "function" then
     warn("[Lunar Farm] Falha ao carregar modulos principais. Abortando.")
     return
 end
@@ -77,13 +82,13 @@ ctx.farm       = farm  -- trial precisa do farm para atacar
 
 local stars    = starsInit(ctx)
 local trial    = trialInit(ctx)
-local snapshot = snapshotInit and snapshotInit(ctx)
+local snapshot = type(snapshotInit) == "function" and snapshotInit(ctx)
 
 -- Modulos opcionais (eventos)
-ctx.raid   = raidInit   and raidInit(ctx)
-ctx.rift   = riftInit   and riftInit(ctx)
-ctx.castle = castleInit and castleInit(ctx)
-ctx.quest  = questInit  and questInit(ctx)
+ctx.raid   = type(raidInit) == "function" and raidInit(ctx)
+ctx.rift   = type(riftInit) == "function" and riftInit(ctx)
+ctx.castle = type(castleInit) == "function" and castleInit(ctx)
+ctx.quest  = type(questInit) == "function" and questInit(ctx)
 
 -- Setup snapshot listener
 if snapshot then
@@ -93,4 +98,9 @@ end
 
 -- ── 3. UI ────────────────────────────────────────────────────────────
 ctx.BASE = BASE  -- passa BASE para main_window carregar pages
-load("pages/main_window.lua")(ctx, farm, stars, clicker, trial, UI, state)
+local mainWindowInit = load("pages/main_window.lua")
+if type(mainWindowInit) ~= "function" then
+    warn("[Lunar Farm] Pagina principal indisponivel. Abortando.")
+    return
+end
+mainWindowInit(ctx, farm, stars, clicker, trial, UI, state)
