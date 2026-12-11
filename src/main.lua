@@ -4,7 +4,7 @@
     Atualiza automaticamente via GitHub (raw).
 ]]
 
-local BASE = "https://raw.githubusercontent.com/SEU_USUARIO/SEU_REPO/main/src/"
+local BASE = "https://raw.githubusercontent.com/Henrih56/AnimeBrawler/main/src/"
 
 local function load(path)
     local ok, result = pcall(function()
