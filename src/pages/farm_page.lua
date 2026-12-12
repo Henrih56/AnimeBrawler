@@ -78,8 +78,11 @@ local function init(page, ctx, farm, stars, clicker, trial, UI, state)
     mk("UIListLayout",{Padding=UDim.new(0,4),SortOrder=Enum.SortOrder.LayoutOrder},holder)
     state.mobSelectHolder = holder
     state.mobSelectBtns   = {}
+    local displayedNames = nil
 
     local function rebuildMobBtns()
+        local names = G.getMobNames()
+        displayedNames = table.concat(names, "\0")
         for _, b in ipairs(state.mobSelectBtns) do
             if b and b.Parent then b:Destroy() end
         end
@@ -102,7 +105,7 @@ local function init(page, ctx, farm, stars, clicker, trial, UI, state)
         end)
 
         -- Um botao por nome de mob
-        for i, name in ipairs(G.getMobNames()) do
+        for i, name in ipairs(names) do
             local sel = isSel(name)
             local row = mk("TextButton",{Size=UDim2.new(1,0,0,30),LayoutOrder=i,
                 BackgroundColor3=sel and T.Accent or T.Card,
@@ -113,7 +116,7 @@ local function init(page, ctx, farm, stars, clicker, trial, UI, state)
                 BackgroundColor3=sel and T.Good or T.TogOff,BorderSizePixel=0},row)
             UI.corner(chk,4)
             mk("TextLabel",{BackgroundTransparency=1,Size=UDim2.new(1,0,1,0),
-                Font=F.Bold,Text=sel and "v" or "",TextColor3=T.Bg,TextSize=10,
+                Font=F.Bold,Text=sel and "✓" or "",TextColor3=T.Bg,TextSize=11,
                 TextXAlignment=Enum.TextXAlignment.Center},chk)
             mk("TextLabel",{BackgroundTransparency=1,
                 Position=UDim2.new(0,34,0,0),Size=UDim2.new(1,-34,1,0),
@@ -162,8 +165,10 @@ local function init(page, ctx, farm, stars, clicker, trial, UI, state)
     task.spawn(function()
         while state.RUNNING and page.Parent do
             task.wait(1)
-            pcall(rebuildMobBtns)
-            selLbl.Text = getSelText()
+            local ok, names = pcall(G.getMobNames)
+            if ok and table.concat(names, "\0") ~= displayedNames then
+                pcall(rebuildMobBtns)
+            end
         end
     end)
 end

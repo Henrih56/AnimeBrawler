@@ -6,7 +6,6 @@ local function init(page, ctx, farm, stars, clicker, trialModule, UI, state)
 
     local _, mainBody = UI.makeSection(page, "Auto Trial", "rbxassetid://6031068433")
     UI.makeToggle(mainBody,"Enabled",          "AutoTrialEnabled",     "Automatically enters and clears trials", getCFG)
-    UI.makeToggle(mainBody,"Auto Continue",    "AutoTrialPressButton","Continues after clearing a wave",        getCFG)
 
     local statusLbl = UI.makeLabel(mainBody,"Status: OFF",T.Muted)
     statusLbl.Font=F.Bold; statusLbl.TextSize=13
@@ -16,7 +15,6 @@ local function init(page, ctx, farm, stars, clicker, trialModule, UI, state)
     local btnLbl  = UI.makeLabel(mainBody,"Button: -",  T.TextSub)
 
     UI.makeSlider(mainBody,"Attack Delay (s)",      "AutoTrialAttackDelay",0.03,0.5,0.01,2,"",getCFG)
-    UI.makeSlider(mainBody,"Clear Delay (s)", "AutoTrialButtonDelay",0.1, 3.0,0.1, 1,"",getCFG)
     UI.makeSlider(mainBody,"Detection Range", "AutoTrialRange",      30,  400,10,  0,"",getCFG)
 
     local _, actBody = UI.makeSection(page,"Manual Actions","rbxassetid://6031225819")
@@ -47,6 +45,8 @@ local function init(page, ctx, farm, stars, clicker, trialModule, UI, state)
                 roomLbl.Text="Room: "..room
             elseif ts=="GOING" then
                 statusLbl.Text="Status: MOVING"; statusLbl.TextColor3=T.Warn
+            elseif ts=="LOBBY" then
+                statusLbl.Text="Status: LOBBY"; statusLbl.TextColor3=T.Warn
             elseif ts=="WAITING" then
                 statusLbl.Text="Status: WAITING"; statusLbl.TextColor3=T.Muted
             else

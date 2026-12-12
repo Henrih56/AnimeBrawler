@@ -14,12 +14,11 @@ local function init(ctx)
     local farm   = ctx.farm  -- para teleportNear/sendAttack
 
     local lastAtk   = 0
-    local waveClear = false
-    local btnSent   = false
-    local lastClear = 0
     local lastMenuEnter = -math.huge
     local menuEnterAt = nil
     local lastPortalMove = -math.huge
+    local combatTarget = nil
+    local clearedRoom = nil
 
     local function getSecsUntilNext()
         local ts = RS:FindFirstChild("TrialState")
@@ -54,10 +53,14 @@ local function init(ctx)
         local activeId = LP:GetAttribute("ActiveTrialId")
         local inLobby  = LP:GetAttribute("InTrialLobby") == true
 
-        if activeId then
+        local room = tonumber(LP:GetAttribute("TrialRoom")) or 0
+        if activeId and room > 0 then
             menuEnterAt = nil
             state.trialState = "FIGHTING"
-            waveClear = false
+            if clearedRoom ~= room then
+                clearedRoom = room
+                combatTarget = nil
+            end
 
             local range = tonumber(cfg.AutoTrialRange) or 140
             local hrp   = G.getHRP()
@@ -65,9 +68,10 @@ local function init(ctx)
             local live = G.getLiveFolder()
             if live and hrp then
                 for _, m in ipairs(live:GetChildren()) do
-                    if G.isAliveModel(m) then
+                    if G.isAliveModel(m) and m:GetAttribute("TrialId") == activeId
+                        and m:GetAttribute("TrialRoomActive") ~= false then
                         local p = G.getModelPos(m)
-                        if p and (p - hrp.Position).Magnitude <= range then
+                        if p then
                             table.insert(enemies, m)
                         end
                     end
@@ -80,24 +84,37 @@ local function init(ctx)
             end)
 
             if #enemies > 0 then
-                waveClear = false; btnSent = false
                 local t = enemies[1]
-                farm.teleportNear(t)
+                for _, enemy in ipairs(enemies) do
+                    if enemy == combatTarget then t = enemy; break end
+                end
+                if combatTarget ~= t then
+                    local p = G.getModelPos(t)
+                    if p and (p - hrp.Position).Magnitude > range then
+                        local ok = pcall(function()
+                            hrp.CFrame = CFrame.lookAt(p + Vector3.new(0,3,7), p)
+                        end)
+                        if ok then combatTarget = t end
+                    else
+                        combatTarget = t
+                    end
+                end
                 if (now() - lastAtk) >= (tonumber(cfg.AutoTrialAttackDelay) or 0.12) then
                     farm.sendAttack(t); farm.sendDPC(); lastAtk = now()
                 end
             else
-                if not waveClear then waveClear = true; lastClear = now(); btnSent = false end
-                local bd = tonumber(cfg.AutoTrialButtonDelay) or 0.5
-                if cfg.AutoTrialPressButton and not btnSent and (now()-lastClear) >= bd then
-                    btnSent = true
-                    if R.TrialAction then pcall(function() R.TrialAction:FireServer("Enter") end) end
-                end
+                combatTarget = nil
+                -- An empty client-side list does not prove the room is clear:
+                -- NPCs can stream out or spawn later. Never advance from this observation.
             end
 
-        elseif inLobby then
+        elseif inLobby or activeId then
             menuEnterAt = nil
-            state.trialState = "GOING"
+            state.trialState = "LOBBY"
+            if not activeId then
+                clearedRoom = nil
+                combatTarget = nil
+            end
 
         elseif secs ~= nil then
             if secs <= 60 then

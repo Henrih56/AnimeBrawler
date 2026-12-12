@@ -35,7 +35,7 @@ local function init(ctx, farm, stars, clicker, trial, UI, state)
     local main = mk("Frame", {
         Size=UDim2.new(0,WIN_W,0,WIN_H),
         Position=UDim2.new(0.5,-WIN_W/2,0.5,-WIN_H/2),
-        BackgroundColor3=T.Bg, BorderSizePixel=0,
+        BackgroundColor3=T.Bg, BorderSizePixel=0, ClipsDescendants=true,
     }, gui)
     UI.corner(main,10)
     UI.stroke(main,T.StrokeL,0,1.5)
@@ -50,12 +50,13 @@ local function init(ctx, farm, stars, clicker, trial, UI, state)
 
     -- Linha accent
     local al = mk("Frame",{BackgroundColor3=T.Accent,BorderSizePixel=0,
-        Position=UDim2.new(0,0,1,-2),Size=UDim2.new(1,0,0,2),ZIndex=11},top)
+        Position=UDim2.new(0,10,1,-3),Size=UDim2.new(1,-20,0,2),ZIndex=11},top)
+    UI.corner(al,1)
     local ag = Instance.new("UIGradient")
     ag.Color = ColorSequence.new({
-        ColorSequenceKeypoint.new(0,T.Accent),
+        ColorSequenceKeypoint.new(0,T.AccentD),
         ColorSequenceKeypoint.new(0.5,T.AccentB),
-        ColorSequenceKeypoint.new(1,T.Accent),
+        ColorSequenceKeypoint.new(1,T.AccentD),
     })
     ag.Parent = al
 
@@ -118,7 +119,7 @@ local function init(ctx, farm, stars, clicker, trial, UI, state)
         BackgroundColor3=T.Sidebar,BorderSizePixel=0,
         Position=UDim2.new(0,0,0,0),Size=UDim2.new(0,SIDE_W,1,0),
         CanvasSize=UDim2.new(0,0,0,0),AutomaticCanvasSize=Enum.AutomaticSize.Y,
-        ScrollBarThickness=2,ScrollBarImageColor3=T.Accent,
+        ScrollBarThickness=2,ScrollBarImageColor3=T.Stroke,
         ScrollingDirection=Enum.ScrollingDirection.Y,ClipsDescendants=true,
     },body)
     UI.padding(sidebar,8,12,0,0)
@@ -140,6 +141,14 @@ local function init(ctx, farm, stars, clicker, trial, UI, state)
     local sideOrder = 0
 
     local function setSideActive(name)
+        if activeItem ~= name then
+            for _, item in ipairs(sideItems) do
+                if item.name == name then
+                    item.page.CanvasPosition = Vector2.new(0,0)
+                    break
+                end
+            end
+        end
         activeItem = name
         for _, item in ipairs(sideItems) do
             local on = item.name == name
@@ -218,24 +227,6 @@ local function init(ctx, farm, stars, clicker, trial, UI, state)
     local questPage   = makeSideItem(ICO.quest,   "Auto Quest")
     makeSideGroup("System")
     local miscPage    = makeSideItem(ICO.settings,"Settings")
-
-    -- Sidebar footer
-    do
-        sideOrder = sideOrder + 1
-        mk("Frame",{BackgroundColor3=T.StrokeL,BorderSizePixel=0,
-            Size=UDim2.new(1,-16,0,1),LayoutOrder=sideOrder},sidebar)
-        sideOrder = sideOrder + 1
-        local row = mk("Frame",{BackgroundTransparency=1,Size=UDim2.new(1,0,0,38),
-            LayoutOrder=sideOrder},sidebar)
-        UI.padding(row,4,0,10,8)
-        mk("TextLabel",{BackgroundTransparency=1,Size=UDim2.new(1,0,0,18),
-            Font=F.Semi,Text=tostring(LP.DisplayName or LP.Name),
-            TextColor3=T.Text,TextSize=12,TextXAlignment=Enum.TextXAlignment.Left},row)
-        mk("TextLabel",{BackgroundTransparency=1,Position=UDim2.new(0,0,0,18),
-            Size=UDim2.new(1,0,0,14),Font=F.Reg,
-            Text="executor client-side",TextColor3=T.Accent,TextSize=10,
-            TextXAlignment=Enum.TextXAlignment.Left},row)
-    end
 
     -- ── Carrega paginas ──────────────────────────────────────────────
     local BASE = ctx.BASE or ""
