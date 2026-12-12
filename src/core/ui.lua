@@ -216,8 +216,9 @@ end
 function UI.makeSection(parent, title)
     local section=UI.makeCard(parent)
     UI.mk("UIListLayout",{Padding=UDim.new(0,0),SortOrder=Enum.SortOrder.LayoutOrder},section)
-    local header=UI.mk("Frame",{BackgroundTransparency=1,Size=UDim2.new(1,0,0,34),
-        LayoutOrder=0},section)
+    local header=UI.mk("TextButton",{Name="Header",BackgroundTransparency=1,
+        Size=UDim2.new(1,0,0,34),LayoutOrder=0,AutoButtonColor=false,
+        Text="",Selectable=true},section)
     local titleLower=title:lower()
     local iconName = titleLower:find("interface") and "settings"
         or titleLower:find("action") and "bolt"
@@ -235,14 +236,46 @@ function UI.makeSection(parent, title)
         icon.Position=UDim2.fromOffset(12,9)
     end
     UI.mk("TextLabel",{BackgroundTransparency=1,Position=UDim2.fromOffset(36,0),
-        Size=UDim2.new(1,-48,1,0),Font=F.Bold,Text=title,TextSize=12,
+        Size=UDim2.new(1,-72,1,0),Font=F.Bold,Text=title,TextSize=12,
         TextColor3=T.Text,TextXAlignment=Enum.TextXAlignment.Left},header)
+    local arrow=UI.Icons and UI.Icons.create(header,"collapse",T.TextSub,14)
+    if arrow then
+        arrow.AnchorPoint=Vector2.new(0.5,0.5)
+        arrow.Position=UDim2.new(1,-18,0.5,0)
+        arrow.Rotation=-90
+    end
     UI.mk("Frame",{BackgroundColor3=T.StrokeL,BorderSizePixel=0,
         Size=UDim2.new(1,0,0,1),LayoutOrder=1},section)
-    local body=UI.mk("Frame",{BackgroundTransparency=1,Size=UDim2.new(1,0,0,0),
+    local body=UI.mk("CanvasGroup",{Name="Body",BackgroundTransparency=1,
+        Size=UDim2.new(1,0,0,0),
         AutomaticSize=Enum.AutomaticSize.Y,LayoutOrder=2},section)
     UI.padding(body,10,10,10,10)
     UI.mk("UIListLayout",{Padding=UDim.new(0,8),SortOrder=Enum.SortOrder.LayoutOrder},body)
+    local expanded=true
+    local revision=0
+    local function setExpanded(value)
+        expanded=value
+        revision=revision+1
+        local currentRevision=revision
+        if value then
+            body.Visible=true
+            body.GroupTransparency=1
+            UI.animate(body,{GroupTransparency=0},0.14)
+        else
+            UI.animate(body,{GroupTransparency=1},0.12)
+            task.delay(0.13,function()
+                if revision==currentRevision and body.Parent then body.Visible=false end
+            end)
+        end
+        if arrow then UI.animate(arrow,{Rotation=value and -90 or 0},0.14) end
+    end
+    header.Activated:Connect(function() setExpanded(not expanded) end)
+    header.MouseEnter:Connect(function()
+        UI.animate(header,{BackgroundTransparency=0.72,BackgroundColor3=T.CardHov},0.12)
+    end)
+    header.MouseLeave:Connect(function()
+        UI.animate(header,{BackgroundTransparency=1},0.12)
+    end)
     return section,body
 end
 

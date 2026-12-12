@@ -15,11 +15,6 @@ local function init(page, ctx, farm, starsModule, clicker, trial, UI, state)
     local _, setStarWorld = UI.makeSlider(mainBody, "Star World (1-8)", "AutoStarsWorld",
         1, 8, 1, 0, "World to open stars in", getCFG)
 
-    local statusLbl = UI.makeLabel(mainBody, "Status: OFF", T.Muted)
-    statusLbl.Font = F.Bold; statusLbl.TextSize = 13
-    local lastLbl   = UI.makeLabel(mainBody, "Last: -",          T.TextSub)
-    local countLbl  = UI.makeLabel(mainBody, "Total: 0 opens", T.TextSub)
-
     -- ── Selecionar Star ─────────────────────────────────────────────
     local _, selBody = UI.makeSection(page, "Select Star", "rbxassetid://6031068426")
 
@@ -418,17 +413,6 @@ local function init(page, ctx, farm, starsModule, clicker, trial, UI, state)
 
     task.spawn(function()
         while state.RUNNING and page.Parent do
-            -- Stars status
-            if getCFG().AutoStarsEnabled then
-                statusLbl.Text      = "Status: OPENING"
-                statusLbl.TextColor3 = T.Good
-                lastLbl.Text        = "Last: " .. (state.lastOpenedStar or "-")
-                countLbl.Text       = "Total: " .. (state.starOpenCount or 0) .. " opens"
-            else
-                statusLbl.Text      = "Status: OFF"
-                statusLbl.TextColor3 = T.Muted
-            end
-
             -- Feed status
             local invC = state.invCount or 0
             local invM = state.invMax   or 0

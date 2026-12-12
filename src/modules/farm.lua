@@ -1,6 +1,8 @@
 -- modules/farm.lua
 -- Loop de auto farm: teleporte + ataque + fighter mode
 
+local WS = game:GetService("Workspace")
+
 local function init(ctx)
     local getCFG  = ctx.getCFG
     local G       = ctx.game
@@ -14,6 +16,73 @@ local function init(ctx)
     local fighterIdx  = 1
     local lastFighter = 0
     local teleportedTarget = nil
+
+    -- Auto collect yen coins (server coleta por proximidade; nao existe remote
+    -- de coleta, entao posicionamos o personagem dentro do alcance da moeda).
+    local YEN_LAND_GRACE   = 1.5   -- tempo minimo antes de considerar a moeda pousada
+    local YEN_HOP_SECONDS  = 0.3   -- quanto tempo fica perto da moeda
+    local YEN_MIN_DIST    = 12    -- so teleporta se estiver fora do alcance base (16)
+    local YEN_MAX_DIST    = 500
+    local YEN_MAX_ATTEMPTS = 3
+    local coinSeenAt   = {}  -- model -> timestamp da primeira vista
+    local coinAttempts = {}  -- model -> tentativas
+    local lastCoinRun  = 0
+
+    local function pruneCoinCache()
+        for model in pairs(coinSeenAt) do
+            if not model.Parent then
+                coinSeenAt[model]   = nil
+                coinAttempts[model] = nil
+            end
+        end
+    end
+
+    local function collectYenCoins()
+        local cfg = getCFG()
+        if not cfg.Enabled then return end          -- ligado junto com o Auto Farm
+        if not cfg.AutoTeleport then return end     -- respeita quem desligou teleportes
+        local n = now()
+        if (n - lastCoinRun) < 1 then return end
+        local folder = WS:FindFirstChild("YenDrops")
+        if not folder then return end
+        local hrp = G.getHRP()
+        if not hrp then return end
+        local target, targetPos, targetDist
+        for _, coin in ipairs(folder:GetChildren()) do
+            if coin:IsA("Model") and coin.Name == "YenPickup"
+                and coin:GetAttribute("Collecting") ~= true
+                and (coinAttempts[coin] or 0) < YEN_MAX_ATTEMPTS then
+                local owner = coin:GetAttribute("OwnerUserId")
+                if owner == nil or owner == ctx.LP.UserId then
+                    local seen = coinSeenAt[coin]
+                    if not seen then seen = n; coinSeenAt[coin] = n end
+                    if (n - seen) >= YEN_LAND_GRACE then
+                        local okPos, pos = pcall(function()
+                            return coin:GetPivot().Position
+                        end)
+                        if okPos and pos then
+                            local d = (pos - hrp.Position).Magnitude
+                            if d > YEN_MIN_DIST and d <= YEN_MAX_DIST
+                                and (not targetDist or d < targetDist) then
+                                target, targetPos, targetDist = coin, pos, d
+                            end
+                        end
+                    end
+                end
+            end
+        end
+        pruneCoinCache()
+        if not target then return end
+        lastCoinRun = n
+        coinAttempts[target] = (coinAttempts[target] or 0) + 1
+        local original = hrp.CFrame
+        pcall(function()
+            hrp.CFrame = CFrame.new(targetPos + Vector3.new(0, 2.5, 0))
+        end)
+        task.wait(YEN_HOP_SECONDS)
+        local root = G.getHRP()
+        if root then pcall(function() root.CFrame = original end) end
+    end
 
     local function equipBest(force)
         local cfg = getCFG()
@@ -82,6 +151,7 @@ local function init(ctx)
         if cfg.AutoTrialEnabled and (state.trialState == "FIGHTING" or state.trialState == "GOING" or state.trialState == "LOBBY") then return end
         R.resolve()
         if not R.Action then return end
+        collectYenCoins()
         equipBest()
         local hrp = G.getHRP()
         if not hrp then
