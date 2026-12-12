@@ -101,7 +101,7 @@ local function init(page, ctx, farm, starsModule, clicker, trial, UI, state)
     for _, rar in ipairs({"Common", "Rare", "Epic", "Legendary", "Mythical", "Secret"}) do
         local isCur = getCFG().AutoFeedKeepRarity == rar
         local rb = mk("TextButton", {
-            Size = UDim2.new(0, 72, 1, 0),
+            Size = UDim2.new(1/6, -4, 1, 0),
             BackgroundColor3 = isCur and (RAR_COLORS[rar] or T.Accent) or T.CardHov,
             Text = rar, TextColor3 = isCur and Color3.new(0,0,0) or T.Text,
             Font = F.Reg, TextSize = 10, AutoButtonColor = false,

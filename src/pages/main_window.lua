@@ -15,7 +15,7 @@ local function init(ctx, farm, stars, clicker, trial, UI, state)
     local mk     = UI.mk
 
     local WIN_W, WIN_H = 780, 640
-    local SIDE_W, NARROW_W = 280, 56
+    local SIDE_W, NARROW_W = 280, 72
 
     -- ── Protege GUI ──────────────────────────────────────────────────
     local gui = mk("ScreenGui", {
@@ -320,12 +320,16 @@ local function init(ctx, farm, stars, clicker, trial, UI, state)
         UI.animate(sidebar,{Size=UDim2.new(0,width-24,1,searchOpen and -134 or -96),
             Position=UDim2.fromOffset(12,searchOpen and 50 or 12)},0.2)
         UI.animate(profile,{Size=UDim2.new(0,width,0,72)},0.2)
+        UI.animate(avatar,{Position=UDim2.new(0,value and 18 or 10,0.5,-18)},0.2)
         UI.animate(content,{Position=UDim2.new(0,width+12,0,0),
             Size=UDim2.new(1,-(width+24),1,-8)},0.2)
         profileName.Visible=not value
         profileUser.Visible=not value
         for _,group in ipairs(sideGroups) do group.Visible=not value end
-        for _,item in ipairs(sideItems) do item.nameLbl.Visible=not value end
+        for _,item in ipairs(sideItems) do
+            item.nameLbl.Visible=not value
+            item.iconBg.Position=UDim2.new(0,value and 4 or 0,0,7)
+        end
         UI.Icons.setColor(collapseIcon,T.TextSub,UI.animate)
         collapseIcon.Rotation=value and 180 or 0
     end
