@@ -39,6 +39,7 @@ local function init(ctx, farm, stars, clicker, trial, UI, state)
     }, gui)
     UI.corner(main,16)
     UI.stroke(main,T.Stroke,0.3,1)
+    state.guiMain = main
     local dpi = mk("UIScale",{Scale=1},main)
     local camera = game.Workspace.CurrentCamera
     local function updateDpi()
@@ -61,10 +62,10 @@ local function init(ctx, farm, stars, clicker, trial, UI, state)
         Size=UDim2.new(1,0,0,76), BackgroundColor3=T.Bg, BorderSizePixel=0, ZIndex=10,
     }, main)
     UI.corner(top,16)
-    mk("Frame",{BackgroundColor3=T.Bg,BorderSizePixel=0,
+    local topbarFill = mk("Frame",{BackgroundColor3=T.Bg,BorderSizePixel=0,
         Position=UDim2.new(0,0,1,-16),Size=UDim2.new(1,0,0,16),ZIndex=10},top)
 
-    mk("Frame",{BackgroundColor3=T.Stroke,BorderSizePixel=0,
+    local topbarDivider = mk("Frame",{BackgroundColor3=T.Stroke,BorderSizePixel=0,
         Position=UDim2.new(0,12,1,-1),Size=UDim2.new(1,-24,0,1),ZIndex=11},top)
 
     local brandIcon = UI.Icons.create(top,"moon",T.Accent,16)
@@ -459,7 +460,9 @@ local function init(ctx, farm, stars, clicker, trial, UI, state)
     local function setMin(v)
         minimized = v
         if not v then body.Visible=true end
-        UI.animate(main,{Size=v and UDim2.new(0,WIN_W,0,48) or fullSize},0.18)
+        topbarFill.Visible=not v
+        topbarDivider.Visible=not v
+        UI.animate(main,{Size=v and UDim2.new(0,WIN_W,0,76) or fullSize},0.18)
         if v then
             task.delay(0.18,function()
                 if minimized and body.Parent then body.Visible=false end

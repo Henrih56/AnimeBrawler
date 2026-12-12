@@ -138,22 +138,6 @@ local function init(page, ctx, farm, stars, clicker, trial, UI, state)
         return button,label,icon
     end
 
-    local tools = row()
-    local equipButton = action(tools,"Equip Best",T.Card,function()
-        farm.equipBest(true)
-    end,"raid")
-    local clickButton = action(tools,"Enable Auto Clicker",T.Card,function()
-        clicker.forceEnable()
-    end,"bolt")
-    task.spawn(function()
-        while state.RUNNING and page.Parent do
-            local unavailable = not ctx.remotes.Action
-            UI.setDisabled(equipButton,unavailable)
-            UI.setDisabled(clickButton,unavailable)
-            task.wait(1)
-        end
-    end)
-
     local controls = row()
     local stop, stopLabel, stopIcon = action(controls,"Stop All",T.Card,function()
         local cfg = getCFG()
