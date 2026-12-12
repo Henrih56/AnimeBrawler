@@ -13,19 +13,30 @@ local function init(page, ctx, farm, stars, clicker, trial, UI, state)
     local themeButton = UI.mk("TextButton",{Position=UDim2.fromOffset(0,22),
         Size=UDim2.new(1,0,0,30),BackgroundColor3=T.CardHov,
         BorderSizePixel=0,AutoButtonColor=false,Font=UI.F.Reg,
-        Text=UI.getTheme().."  ▾",TextColor3=T.Text,TextSize=12},themeRow)
+        Text=UI.getTheme().."  v",TextColor3=T.Text,TextSize=12},themeRow)
     UI.corner(themeButton,6)
     UI.stroke(themeButton,T.StrokeL)
-    local options = UI.mk("Frame",{Position=UDim2.fromOffset(0,56),
-        Size=UDim2.new(1,0,0,0),BackgroundTransparency=1},themeRow)
+    local options = UI.mk("CanvasGroup",{Position=UDim2.fromOffset(0,56),
+        Size=UDim2.new(1,0,0,0),BackgroundTransparency=1,
+        GroupTransparency=1,Visible=false},themeRow)
     UI.mk("UIListLayout",{Padding=UDim.new(0,2)},options)
     local expanded=false
+    local popupRevision=0
     local function showOptions(visible)
+        popupRevision=popupRevision+1
+        local revision=popupRevision
         expanded=visible
         local height=visible and #UI.getThemes()*30 or 0
-        themeRow.Size=UDim2.new(1,0,0,56+height)
-        options.Size=UDim2.new(1,0,0,height)
-        themeButton.Text=UI.getTheme()..(visible and "  ▴" or "  ▾")
+        if visible then options.Visible=true end
+        UI.animate(themeRow,{Size=UDim2.new(1,0,0,56+height)},0.17)
+        UI.animate(options,{Size=UDim2.new(1,0,0,height),
+            GroupTransparency=visible and 0 or 1},0.17)
+        if not visible then
+            task.delay(0.18,function()
+                if revision==popupRevision and options.Parent then options.Visible=false end
+            end)
+        end
+        themeButton.Text=UI.getTheme()..(visible and "  ^" or "  v")
     end
     for _, name in ipairs(UI.getThemes()) do
         local option = UI.mk("TextButton",{Size=UDim2.new(1,0,0,28),
@@ -62,6 +73,9 @@ local function init(page, ctx, farm, stars, clicker, trial, UI, state)
         end)
     end)
 
+    UI.makeSlider(interfaceBody,"Tamanho do menu (%)","UIScale",70,125,5,0,
+        "Ajusta o menu ao espaço disponível",getCFG,state.setUIScale)
+
     local _, actBody = UI.makeSection(page,"Actions","rbxassetid://6031225819")
     local function row()
         local container = UI.mk("Frame", {
@@ -80,11 +94,19 @@ local function init(page, ctx, farm, stars, clicker, trial, UI, state)
     end
 
     local tools = row()
-    action(tools,"Equip Best",T.Card,function()
+    local equipButton = action(tools,"Equip Best",T.Card,function()
         farm.equipBest(true)
     end)
-    action(tools,"Enable Auto Clicker",T.Card,function()
+    local clickButton = action(tools,"Enable Auto Clicker",T.Card,function()
         clicker.forceEnable()
+    end)
+    task.spawn(function()
+        while state.RUNNING and page.Parent do
+            local unavailable = not ctx.remotes.Action
+            UI.setDisabled(equipButton,unavailable)
+            UI.setDisabled(clickButton,unavailable)
+            task.wait(1)
+        end
     end)
 
     local controls = row()

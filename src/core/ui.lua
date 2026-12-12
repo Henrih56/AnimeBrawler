@@ -1,11 +1,12 @@
 -- Lua / src/core/ui.lua / executor Roblox / controles Lunar adaptados ao estado do AnimeBrawler.
 local TweenService = game:GetService("TweenService")
 local Input = game:GetService("UserInputService")
+local GuiService = game:GetService("GuiService")
 
 local UI = {}
 UI.T = {
     Bg=Color3.fromRGB(18,18,20), Sidebar=Color3.fromRGB(24,24,27),
-    Panel=Color3.fromRGB(18,18,20), Card=Color3.fromRGB(30,30,34),
+    Panel=Color3.fromRGB(24,24,27), Card=Color3.fromRGB(30,30,34),
     CardHov=Color3.fromRGB(44,44,52), Stroke=Color3.fromRGB(50,50,56),
     StrokeL=Color3.fromRGB(40,40,46), Accent=Color3.fromRGB(88,101,242),
     AccentB=Color3.fromRGB(88,101,242), AccentD=Color3.fromRGB(66,76,170),
@@ -33,6 +34,28 @@ local themeNames = {"Dark","Midnight","Mint","Rose","Ocean","Light"}
 local paletteKeys = {"Bg","Sidebar","Card","Stroke","StrokeL","Text","TextSub","Accent","AccentD","Good","Bad"}
 local aliases = {"Panel","CardHov","Muted","AccentB","Blue","TogOn","TogOff","White"}
 local currentTheme = "Dark"
+local objectRoles = setmetatable({}, {__mode="k"})
+local activeTweens = setmetatable({}, {__mode="k"})
+
+function UI.animate(object, props, duration)
+    if not object or not object.Parent then return end
+    local previous = activeTweens[object]
+    if previous then previous:Cancel() end
+    local reduced = false
+    pcall(function() reduced = GuiService.ReducedMotionEnabled end)
+    if reduced or not duration or duration <= 0 then
+        for key, value in pairs(props) do object[key] = value end
+        activeTweens[object] = nil
+        return
+    end
+    local animation = TweenService:Create(object,
+        TweenInfo.new(duration, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),props)
+    activeTweens[object] = animation
+    animation.Completed:Once(function()
+        if activeTweens[object] == animation then activeTweens[object] = nil end
+    end)
+    animation:Play()
+end
 
 function UI.getThemes()
     return themeNames
@@ -51,42 +74,52 @@ function UI.setTheme(name, gui)
         local rgb = values[index]
         T[key] = Color3.fromRGB(rgb[1],rgb[2],rgb[3])
     end
-    T.Panel = T.Bg
+    T.Panel = T.Sidebar
     T.CardHov = name == "Light" and Color3.fromRGB(220,220,230)
         or T.Card:Lerp(T.Text,0.08)
     T.Muted = T.TextSub
     T.AccentB = T.Accent
     T.Blue = T.Accent
     T.TogOn = T.Accent
-    T.TogOff = name == "Light" and T.StrokeL or T.CardHov
+    T.TogOff = name == "Light" and T.StrokeL or T.Card:Lerp(T.StrokeL,0.5)
     T.White = Color3.new(1,1,1)
     currentTheme = name
     if not gui then return true end
     local roles = {}
     for _,key in ipairs(paletteKeys) do roles[#roles+1] = key end
     for _,alias in ipairs(aliases) do roles[#roles+1] = alias end
-    local function mappedColor(color)
-        for _,key in ipairs(roles) do
-            local old = previous[key]
-            if old and math.abs(color.R-old.R)<0.001
-                and math.abs(color.G-old.G)<0.001
-                and math.abs(color.B-old.B)<0.001 then
-                return T[key]
-            end
-        end
-        return nil
-    end
-    -- Compara componentes, não a identidade de Color3 como chave de tabela.
+    -- Mantém o papel original de cada cor mesmo quando dois temas usam o mesmo RGB.
     local function recolor(object)
         local properties = {"BackgroundColor3","TextColor3","ImageColor3"}
         if object:IsA("UIStroke") then properties = {"Color"} end
+        local savedRoles = objectRoles[object] or {}
+        local changes = {}
         for _, property in ipairs(properties) do
             local ok, color = pcall(function() return object[property] end)
             if ok and typeof(color) == "Color3" then
-                local replacement = mappedColor(color)
-                if replacement then object[property] = replacement end
+                local role = savedRoles[property]
+                local old = role and previous[role]
+                if not (old and math.abs(color.R-old.R)<0.001
+                    and math.abs(color.G-old.G)<0.001 and math.abs(color.B-old.B)<0.001) then
+                    role = nil
+                    for _, key in ipairs(roles) do
+                        local candidate = previous[key]
+                        if candidate and math.abs(color.R-candidate.R)<0.001
+                            and math.abs(color.G-candidate.G)<0.001
+                            and math.abs(color.B-candidate.B)<0.001 then
+                            role = key
+                            break
+                        end
+                    end
+                end
+                if role then
+                    changes[property] = T[role]
+                    savedRoles[property] = role
+                end
             end
         end
+        if next(changes) then UI.animate(object,changes,0.18) end
+        objectRoles[object] = savedRoles
     end
     recolor(gui)
     for _, object in ipairs(gui:GetDescendants()) do recolor(object) end
@@ -117,10 +150,18 @@ function UI.padding(parent, top, bottom, left, right)
 end
 
 local function tween(object, props)
-    if object.Parent then
-        TweenService:Create(object,TweenInfo.new(0.14,Enum.EasingStyle.Quad,
-            Enum.EasingDirection.Out),props):Play()
-    end
+    UI.animate(object,props,0.14)
+end
+
+function UI.setDisabled(button, disabled)
+    if button:GetAttribute("LunarDisabled") == (disabled and true or false) then return end
+    button:SetAttribute("LunarDisabled",disabled and true or false)
+    button.Active = not disabled
+    button.Selectable = not disabled
+    tween(button,{BackgroundTransparency=disabled and 0.55 or 0,
+        TextTransparency=disabled and 0.5 or 0})
+    local border = button:FindFirstChildOfClass("UIStroke")
+    if border then tween(border,{Transparency=disabled and 0.8 or 0}) end
 end
 
 function UI.makeCard(parent)
@@ -169,10 +210,12 @@ function UI.makeToggle(parent, label, key, description, getCFG)
     local knob=UI.mk("Frame",{Size=UDim2.fromOffset(16,16),
         BackgroundColor3=T.White,BorderSizePixel=0},box)
     UI.corner(knob,8)
+    local glow=UI.stroke(box,T.Accent,1,2)
     local function refresh()
         local enabled=getCFG()[key] and true or false
         tween(box,{BackgroundColor3=enabled and T.TogOn or T.TogOff})
         tween(knob,{Position=enabled and UDim2.new(1,-18,0,2) or UDim2.fromOffset(2,2)})
+        tween(glow,{Color=T.Accent,Transparency=enabled and 0.6 or 1})
     end
     box.MouseButton1Click:Connect(function()
         getCFG()[key]=not getCFG()[key]
@@ -182,7 +225,7 @@ function UI.makeToggle(parent, label, key, description, getCFG)
     return row
 end
 
-function UI.makeSlider(parent,label,key,minV,maxV,step,decimals,description,getCFG)
+function UI.makeSlider(parent,label,key,minV,maxV,step,decimals,description,getCFG,onChange)
     local hasDescription=description and description~=""
     local row=UI.mk("Frame",{BackgroundTransparency=1,
         Size=UDim2.new(1,0,0,hasDescription and 60 or 44)},parent)
@@ -200,6 +243,7 @@ function UI.makeSlider(parent,label,key,minV,maxV,step,decimals,description,getC
     local fill=UI.mk("Frame",{Size=UDim2.fromScale(0,1),
         BackgroundColor3=T.Accent,BorderSizePixel=0},track)
     UI.corner(fill,3)
+    UI.stroke(fill,T.Accent,0.65,2)
     local hit=UI.mk("TextButton",{Position=UDim2.fromOffset(0,-6),
         Size=UDim2.new(1,0,1,12),BackgroundTransparency=1,Text=""},track)
     if hasDescription then
@@ -214,6 +258,7 @@ function UI.makeSlider(parent,label,key,minV,maxV,step,decimals,description,getC
             value=math.clamp(math.floor((value-minV)/step+0.5)*step+minV,minV,maxV)
         end
         getCFG()[key]=value
+        if onChange then onChange(value) end
         valueLabel.Text=decimals and decimals>0
             and string.format("%."..decimals.."f",value) or tostring(math.floor(value+0.5))
         fill.Size=UDim2.new(maxV==minV and 0 or (value-minV)/(maxV-minV),0,1,0)
@@ -248,9 +293,20 @@ function UI.makeButton(parent,text,color,callback)
         Font=F.Med,Text=text,TextColor3=T.Text,TextSize=13},parent)
     UI.corner(button,6)
     UI.stroke(button,T.StrokeL)
-    button.MouseEnter:Connect(function() tween(button,{BackgroundColor3=T.CardHov}) end)
-    button.MouseLeave:Connect(function() tween(button,{BackgroundColor3=base}) end)
+    local baseRole
+    for _,role in ipairs({"Accent","AccentD","Card","CardHov","Bad","Blue"}) do
+        if base == T[role] then baseRole = role; break end
+    end
+    button.MouseEnter:Connect(function()
+        if not button:GetAttribute("LunarDisabled") then
+            tween(button,{BackgroundColor3=T.CardHov})
+        end
+    end)
+    button.MouseLeave:Connect(function()
+        tween(button,{BackgroundColor3=baseRole and T[baseRole] or base})
+    end)
     button.MouseButton1Click:Connect(function()
+        if button:GetAttribute("LunarDisabled") then return end
         local ok,err=pcall(callback)
         if not ok then warn("[Lunar Farm] Button error: "..tostring(err)) end
     end)

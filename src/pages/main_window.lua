@@ -2,7 +2,6 @@
 -- Janela principal: topbar, sidebar, pages
 
 local Players    = game:GetService("Players")
-local TweenSvc   = game:GetService("TweenService")
 local UIS        = game:GetService("UserInputService")
 local RunService = game:GetService("RunService")
 local LP         = Players.LocalPlayer
@@ -32,13 +31,29 @@ local function init(ctx, farm, stars, clicker, trial, UI, state)
     state.gui = gui
 
     -- ── Frame principal ──────────────────────────────────────────────
-    local main = mk("Frame", {
+    local main = mk("CanvasGroup", {
         Size=UDim2.new(0,WIN_W,0,WIN_H),
-        Position=UDim2.new(0.5,-WIN_W/2,0.5,-WIN_H/2),
+        Position=UDim2.fromScale(0.5,0.5),AnchorPoint=Vector2.new(0.5,0.5),
         BackgroundColor3=T.Bg, BorderSizePixel=0, ClipsDescendants=true,
+        GroupTransparency=1,
     }, gui)
     UI.corner(main,8)
     UI.stroke(main,T.Stroke,0.3,1)
+    local dpi = mk("UIScale",{Scale=1},main)
+    local camera = game.Workspace.CurrentCamera
+    local function updateDpi()
+        if not gui.Parent then return end
+        local viewport = camera and camera.ViewportSize or Vector2.new(800,600)
+        local fit = math.min(viewport.X/(WIN_W+24),viewport.Y/(WIN_H+24))
+        local requested = math.clamp(tonumber(getCFG().UIScale) or 100,70,125)/100
+        UI.animate(dpi,{Scale=math.min(requested,fit)},0.2)
+    end
+    state.setUIScale = function(value)
+        getCFG().UIScale = value
+        updateDpi()
+    end
+    if camera then camera:GetPropertyChangedSignal("ViewportSize"):Connect(updateDpi) end
+    updateDpi()
 
     -- ── Topbar ───────────────────────────────────────────────────────
     local top = mk("Frame", {
@@ -65,8 +80,8 @@ local function init(ctx, farm, stars, clicker, trial, UI, state)
             BackgroundColor3=T.Card,Text=sym,TextColor3=T.TextSub,
             Font=F.Bold,TextSize=12,AutoButtonColor=false,ZIndex=12},top)
         UI.corner(b,7)
-        b.MouseEnter:Connect(function() b.BackgroundColor3=hoverC or T.CardHov end)
-        b.MouseLeave:Connect(function() b.BackgroundColor3=T.Card end)
+        b.MouseEnter:Connect(function() UI.animate(b,{BackgroundColor3=hoverC or T.CardHov},0.12) end)
+        b.MouseLeave:Connect(function() UI.animate(b,{BackgroundColor3=T.Card},0.12) end)
         return b
     end
     local closeBtn = mkWinBtn(-12,"×",T.Bad)
@@ -149,6 +164,7 @@ local function init(ctx, farm, stars, clicker, trial, UI, state)
     local sideOrder = 0
 
     local function setSideActive(name)
+        if activeItem == name then return end
         if activeItem ~= name then
             for _, item in ipairs(sideItems) do
                 if item.name == name then
@@ -160,15 +176,20 @@ local function init(ctx, farm, stars, clicker, trial, UI, state)
         activeItem = name
         for _, item in ipairs(sideItems) do
             local on = item.name == name
-            TweenSvc:Create(item.btn,TweenInfo.new(0.12),{
+            UI.animate(item.btn,{
                 BackgroundColor3=on and T.Card or Color3.new(0,0,0),
                 BackgroundTransparency=on and 0 or 1,
-            }):Play()
+            },0.12)
             item.nameLbl.TextColor3 = on and T.Text or T.TextSub
             item.nameLbl.Font       = on and F.Semi or F.Reg
-            TweenSvc:Create(item.iconBg,TweenInfo.new(0.12),{
-                BackgroundTransparency=on and 0 or 1}):Play()
-            item.page.Visible = on
+            UI.animate(item.iconBg,{BackgroundTransparency=on and 0 or 1},0.12)
+            UI.animate(item.glow,{Color=T.Accent,Transparency=on and 0.45 or 1},0.12)
+            item.wrapper.Visible = on
+            if on then
+                item.wrapper.Position=UDim2.new(0.04,0,0,0)
+                item.wrapper.GroupTransparency=1
+                UI.animate(item.wrapper,{Position=UDim2.fromScale(0,0),GroupTransparency=0},0.18)
+            end
         end
     end
 
@@ -182,10 +203,12 @@ local function init(ctx, farm, stars, clicker, trial, UI, state)
 
     local function makeSideItem(_,name)
         sideOrder = sideOrder + 1
-        local page = mk("ScrollingFrame",{Visible=false,BackgroundTransparency=1,
+        local wrapper = mk("CanvasGroup",{Visible=false,BackgroundTransparency=1,
+            BorderSizePixel=0,Size=UDim2.fromScale(1,1)},pages)
+        local page = mk("ScrollingFrame",{BackgroundTransparency=1,
             Size=UDim2.new(1,0,1,0),CanvasSize=UDim2.new(0,0,0,0),
             AutomaticCanvasSize=Enum.AutomaticSize.Y,ScrollBarThickness=3,
-            ScrollBarImageColor3=T.Accent,BorderSizePixel=0},pages)
+            ScrollBarImageColor3=T.Accent,BorderSizePixel=0},wrapper)
         UI.padding(page,12,12,12,12)
         mk("UIListLayout",{Padding=UDim.new(0,10),SortOrder=Enum.SortOrder.LayoutOrder},page)
 
@@ -198,20 +221,24 @@ local function init(ctx, farm, stars, clicker, trial, UI, state)
             Position=UDim2.new(0,0,0,7),BackgroundColor3=T.Accent,
             BackgroundTransparency=1,BorderSizePixel=0},btn)
         UI.corner(iconBg,2)
+        local glow=UI.stroke(iconBg,T.Accent,1,2)
 
         local nameLbl = mk("TextLabel",{BackgroundTransparency=1,
             Position=UDim2.new(0,14,0,0),Size=UDim2.new(1,-24,1,0),
             Font=F.Med,Text=name,TextColor3=T.TextSub,TextSize=13,
             TextXAlignment=Enum.TextXAlignment.Left},btn)
 
-        local entry = {name=name,page=page,btn=btn,nameLbl=nameLbl,iconBg=iconBg}
+        local entry = {name=name,page=page,wrapper=wrapper,btn=btn,nameLbl=nameLbl,
+            iconBg=iconBg,glow=glow}
         table.insert(sideItems,entry)
         btn.MouseButton1Click:Connect(function() setSideActive(name) end)
         btn.MouseEnter:Connect(function()
-            if activeItem~=name then btn.BackgroundTransparency=0.6; btn.BackgroundColor3=T.Card end
+            if activeItem~=name then
+                UI.animate(btn,{BackgroundTransparency=0.45,BackgroundColor3=T.CardHov},0.12)
+            end
         end)
         btn.MouseLeave:Connect(function()
-            if activeItem~=name then btn.BackgroundTransparency=1 end
+            if activeItem~=name then UI.animate(btn,{BackgroundTransparency=1},0.12) end
         end)
         return page
     end
@@ -284,16 +311,35 @@ local function init(ctx, farm, stars, clicker, trial, UI, state)
     -- ── Minimize / Close ─────────────────────────────────────────────
     local minimized = false
     local fullSize  = main.Size
+    local windowOpen = true
+    local visibilityRevision = 0
+    local function setWindowVisible(visible)
+        visibilityRevision = visibilityRevision + 1
+        local revision = visibilityRevision
+        windowOpen = visible
+        if visible then main.Visible = true end
+        UI.animate(main,{GroupTransparency=visible and 0 or 1},0.17)
+        if not visible then
+            task.delay(0.18,function()
+                if revision == visibilityRevision and main.Parent then main.Visible=false end
+            end)
+        end
+    end
     local function setMin(v)
         minimized = v
-        body.Visible = not v
-        main.Size = v and UDim2.new(0,WIN_W,0,48) or fullSize
+        if not v then body.Visible=true end
+        UI.animate(main,{Size=v and UDim2.new(0,WIN_W,0,48) or fullSize},0.18)
+        if v then
+            task.delay(0.18,function()
+                if minimized and body.Parent then body.Visible=false end
+            end)
+        end
         miniBtn.Text = v and "+" or "–"
     end
     closeBtn.MouseButton1Click:Connect(function()
         state.RUNNING = false
         trial.stop()
-        main.Visible  = false
+        setWindowVisible(false)
     end)
     miniBtn.MouseButton1Click:Connect(function() setMin(not minimized) end)
     UIS.InputBegan:Connect(function(inp,gp)
@@ -312,7 +358,7 @@ local function init(ctx, farm, stars, clicker, trial, UI, state)
             end
             return
         end
-        if not gp and inp.KeyCode == toggleKey then main.Visible = not main.Visible end
+        if not gp and inp.KeyCode == toggleKey then setWindowVisible(not windowOpen) end
     end)
 
     -- ── Loops principais ─────────────────────────────────────────────
@@ -493,6 +539,7 @@ local function init(ctx, farm, stars, clicker, trial, UI, state)
 
     -- Ativa Farm por padrao
     setSideActive("Auto Farm")
+    UI.animate(main,{GroupTransparency=0},0.2)
     return gui
 end
 

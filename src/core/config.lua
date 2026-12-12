@@ -30,6 +30,7 @@ def("AutoFarmWorld",       1)
 def("UIOpen",              true)
 def("UITheme",             "Dark")
 def("UIKeybind",           "RightShift")
+def("UIScale",             100)
 
 -- Fighter Mode
 def("FighterModeEnabled",    false)

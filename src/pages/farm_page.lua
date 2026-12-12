@@ -25,8 +25,14 @@ local function init(page, ctx, farm, stars, clicker, trial, UI, state)
     sli(cl, "CPS",           "AutoClickerCPS",     1, 60, 1, 0, "Clicks per second")
     tog(cl, "Rapid Click",   "RapidFireEnabled",   "Rapidly presses the DPC button")
     sli(cl, "Rapid Delay (s)","RapidFireDelay",    0.001, 0.1, 0.001, 3, "Time between clicks")
-    UI.makeButton(cl, "Enable Server Auto Clicker", T.Blue, function()
+    local serverClickButton = UI.makeButton(cl, "Enable Server Auto Clicker", T.Blue, function()
         clicker.forceEnable()
+    end)
+    task.spawn(function()
+        while state.RUNNING and page.Parent do
+            UI.setDisabled(serverClickButton, not ctx.remotes.Action)
+            task.wait(1)
+        end
     end)
 
     -- Tuning

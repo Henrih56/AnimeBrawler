@@ -13,6 +13,7 @@ local function init(ctx)
     local lastEquip   = 0
     local fighterIdx  = 1
     local lastFighter = 0
+    local teleportedTarget = nil
 
     local function equipBest(force)
         local cfg = getCFG()
@@ -70,10 +71,12 @@ local function init(ctx)
         local cfg = getCFG()
         if cfg.FighterModeEnabled then
             state.currentTarget = nil
+            teleportedTarget = nil
             fighterStep(); return
         end
         if not cfg.Enabled then
             state.currentTarget = nil
+            teleportedTarget = nil
             return
         end
         if cfg.AutoTrialEnabled and (state.trialState == "FIGHTING" or state.trialState == "GOING" or state.trialState == "LOBBY") then return end
@@ -96,11 +99,10 @@ local function init(ctx)
         end
         state.currentTarget = mob
         if not (mob and position) then return end
-        if cfg.AutoTeleport then
-            local desiredDistance = math.max(2, tonumber(cfg.FarmDist) or 7)
-            if (position - hrp.Position).Magnitude > desiredDistance + 3 then
-                teleportNear(mob)
-            end
+        if not cfg.AutoTeleport then
+            teleportedTarget = nil
+        elseif teleportedTarget ~= mob and teleportNear(mob) then
+            teleportedTarget = mob
         end
         local n = now()
         if (n - lastAttack) >= (tonumber(cfg.AttackDelay) or 0.12) then
