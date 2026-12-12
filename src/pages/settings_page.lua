@@ -81,7 +81,7 @@ local function init(page, ctx, farm, stars, clicker, trial, UI, state)
 
     local tools = row()
     action(tools,"Equip Best",T.Card,function()
-        farm.equipBest()
+        farm.equipBest(true)
     end)
     action(tools,"Enable Auto Clicker",T.Card,function()
         clicker.forceEnable()

@@ -6,20 +6,17 @@ local function init(ctx)
     local G       = ctx.game
     local R       = ctx.remotes
     local now     = ctx.now
-    local RUNNING = ctx.RUNNING
     local state   = ctx.state  -- tabela de estado compartilhado
 
     local lastAttack  = 0
     local lastTP      = 0
     local lastEquip   = 0
-    local attackId    = 0
     local fighterIdx  = 1
     local lastFighter = 0
-    local teleportedTarget = nil
 
-    local function equipBest()
+    local function equipBest(force)
         local cfg = getCFG()
-        if not (cfg.AutoEquipBest and R.Action) then return end
+        if not ((force or cfg.AutoEquipBest) and R.Action) then return end
         if (now() - lastEquip) < 2 then return end
         lastEquip = now()
         pcall(function() R.Action:FireServer("EquipBest") end)
@@ -28,7 +25,6 @@ local function init(ctx)
     local function sendAttack(target)
         if not (R.Action and target) then return false end
         if not getCFG().UseAttackRemote then return false end
-        attackId = attackId + 1
         return pcall(function() R.Action:FireServer("AttackTarget", target) end)
     end
 
@@ -73,30 +69,38 @@ local function init(ctx)
     local function farmStep()
         local cfg = getCFG()
         if cfg.FighterModeEnabled then
-            state.currentTarget = nil; teleportedTarget = nil
+            state.currentTarget = nil
             fighterStep(); return
         end
         if not cfg.Enabled then
-            state.currentTarget = nil; teleportedTarget = nil
+            state.currentTarget = nil
             return
         end
         if cfg.AutoTrialEnabled and (state.trialState == "FIGHTING" or state.trialState == "GOING" or state.trialState == "LOBBY") then return end
         R.resolve()
         if not R.Action then return end
         equipBest()
-        local mob = state.currentTarget
-        if not (G.isAliveModel(mob) and G.isMobSelected(mob.Name, cfg.SelectedMobs)) then
-            mob = G.getNearestMob(cfg.SelectedMobs, tonumber(cfg.MaxDist) or 1200)
-        end
-        state.currentTarget = mob
-        if not mob then
-            teleportedTarget = nil
+        local hrp = G.getHRP()
+        if not hrp then
+            state.currentTarget = nil
             return
         end
-        if not cfg.AutoTeleport then
-            teleportedTarget = nil
-        elseif teleportedTarget ~= mob and teleportNear(mob) then
-            teleportedTarget = mob
+        local mob = state.currentTarget
+        local maxDist = tonumber(cfg.MaxDist) or 1200
+        local position = G.getModelPos(mob)
+        if not (mob and mob.Parent == G.getLiveFolder() and G.isAliveModel(mob)
+            and G.isMobSelected(mob.Name, cfg.SelectedMobs) and position
+            and (position - hrp.Position).Magnitude <= maxDist) then
+            mob = G.getNearestMob(cfg.SelectedMobs, maxDist)
+            position = G.getModelPos(mob)
+        end
+        state.currentTarget = mob
+        if not (mob and position) then return end
+        if cfg.AutoTeleport then
+            local desiredDistance = math.max(2, tonumber(cfg.FarmDist) or 7)
+            if (position - hrp.Position).Magnitude > desiredDistance + 3 then
+                teleportNear(mob)
+            end
         end
         local n = now()
         if (n - lastAttack) >= (tonumber(cfg.AttackDelay) or 0.12) then

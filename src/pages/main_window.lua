@@ -101,11 +101,12 @@ local function init(ctx, farm, stars, clicker, trial, UI, state)
         Size=UDim2.new(0,SIDE_W,1,-8),ZIndex=0},body)
     local sidebar = mk("ScrollingFrame",{
         BackgroundTransparency=1,BorderSizePixel=0,
-        Position=UDim2.new(0,10,0,10),Size=UDim2.new(0,SIDE_W-20,1,-74),
+        Position=UDim2.new(0,10,0,10),Size=UDim2.new(0,SIDE_W-20,1,-82),
         CanvasSize=UDim2.new(0,0,0,0),AutomaticCanvasSize=Enum.AutomaticSize.Y,
         ScrollBarThickness=2,ScrollBarImageColor3=T.Stroke,
         ScrollingDirection=Enum.ScrollingDirection.Y,ClipsDescendants=true,
     },body)
+    UI.padding(sidebar,0,8,0,0)
     mk("UIListLayout",{Padding=UDim.new(0,6),SortOrder=Enum.SortOrder.LayoutOrder},sidebar)
 
     local profile = mk("Frame",{Name="ProfileCard",AnchorPoint=Vector2.new(0,1),
