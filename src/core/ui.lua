@@ -90,7 +90,7 @@ function UI.setTheme(name, gui)
     for _,alias in ipairs(aliases) do roles[#roles+1] = alias end
     -- Mantém o papel original de cada cor mesmo quando dois temas usam o mesmo RGB.
     local function recolor(object)
-        local properties = {"BackgroundColor3","TextColor3","ImageColor3"}
+        local properties = {"BackgroundColor3","TextColor3"}
         if object:IsA("UIStroke") then properties = {"Color"} end
         local savedRoles = objectRoles[object] or {}
         local changes = {}

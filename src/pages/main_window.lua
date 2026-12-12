@@ -129,7 +129,7 @@ local function init(ctx, farm, stars, clicker, trial, UI, state)
         BackgroundColor3=T.Sidebar,BorderSizePixel=0},body)
     mk("Frame",{Size=UDim2.new(1,0,0,1),BackgroundColor3=T.Stroke,BorderSizePixel=0},profile)
     local avatar = mk("ImageLabel",{Position=UDim2.new(0,10,0.5,-18),Size=UDim2.new(0,36,0,36),
-        BackgroundColor3=T.Card,BorderSizePixel=0,Image=""},profile)
+        BackgroundColor3=T.Card,BorderSizePixel=0,Image="",ImageColor3=Color3.new(1,1,1)},profile)
     UI.corner(avatar,18)
     UI.stroke(avatar,T.Stroke,0.4)
     local online = mk("Frame",{AnchorPoint=Vector2.new(1,1),
@@ -270,6 +270,7 @@ local function init(ctx, farm, stars, clicker, trial, UI, state)
     state.beginUIKeybind = function(callback) bindingKey = callback end
     state.setUITheme = function(name)
         if UI.setTheme(name,gui) then
+            avatar.ImageColor3=Color3.new(1,1,1)
             getCFG().UITheme = name
             return true
         end
