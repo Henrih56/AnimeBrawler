@@ -41,6 +41,7 @@ def("AutoPassiveEnabled",  false)
 def("AutoPassiveUID",      "")
 def("AutoPassiveCurrency", "Shards")
 def("AutoPassiveTargets",  {})
+def("AutoPassiveReplaceProtected", true)
 
 if type(readfile) == "function" then
     local ok, text = pcall(readfile,UI_SETTINGS_FILE)

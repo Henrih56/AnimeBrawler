@@ -476,6 +476,7 @@ local function init(ctx, farm, stars, clicker, trial, UI, state)
         miniBtn.Text = v and "+" or "–"
     end
     closeBtn.MouseButton1Click:Connect(function()
+        if ctx.passive then ctx.passive.cancel() end
         state.RUNNING = false
         trial.stop()
         setWindowVisible(false)
@@ -627,7 +628,9 @@ local function init(ctx, farm, stars, clicker, trial, UI, state)
 
     loopWhile(function()
         R.resolve()
-        if not returnFromEvent() then farm.step() end
+        if not returnFromEvent() and not (state.travelInProgress or state.passiveAtAltar) then
+            farm.step()
+        end
     end, 0.05)
 
     loopWhile(function()
@@ -650,7 +653,8 @@ local function init(ctx, farm, stars, clicker, trial, UI, state)
         elseif not conflict then
             lastWorldConflict = nil
         end
-        if not (conflict or state.postTrialReturnPending or state.postEventReturnPending
+        if not (conflict or state.travelInProgress or state.passiveAtAltar
+            or state.postTrialReturnPending or state.postEventReturnPending
             or state.eventTravelSuspended
             or observedEvent or eventAbsentSince or state.travelBlockedWorld
             or LP:GetAttribute("InTrialLobby") == true) then stars.step() end
@@ -662,7 +666,7 @@ local function init(ctx, farm, stars, clicker, trial, UI, state)
     if ctx.rift   then loopWhile(function() ctx.rift.step()   end, 0.1) end
     if ctx.castle then loopWhile(function() ctx.castle.step() end, 0.1) end
     if ctx.quest  then loopWhile(function() ctx.quest.step()  end, 0.1) end
-    if ctx.passive then loopWhile(function() ctx.passive.step() end, 0.3) end
+    if ctx.passive then loopWhile(function() ctx.passive.step() end, 0.1) end
 
     -- Camera lock
     RunService.RenderStepped:Connect(function()

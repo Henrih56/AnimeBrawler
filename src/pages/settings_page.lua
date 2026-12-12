@@ -147,6 +147,7 @@ local function init(page, ctx, farm, stars, clicker, trial, UI, state)
         cfg.FighterModeEnabled=false; cfg.AutoFeedEnabled=false
         cfg.AutoPassiveEnabled=false
         cfg.AutoClickerEnabled=false; cfg.RapidFireEnabled=false
+        if ctx.passive then ctx.passive.cancel() end
         state.RUNNING = false
         trial.stop()
         clicker.disableServer()
@@ -155,6 +156,7 @@ local function init(page, ctx, farm, stars, clicker, trial, UI, state)
     UI.Icons.setColor(stopIcon,T.Bad)
     local close, closeLabel, closeIcon = action(controls,"Close UI",T.Card,function()
         if state.gui and state.gui.Parent then
+            if ctx.passive then ctx.passive.cancel() end
             state.RUNNING = false
             trial.stop()
             clicker.disableServer()

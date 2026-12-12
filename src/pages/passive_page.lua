@@ -112,12 +112,17 @@ local function init(page, ctx, farm, stars, clicker, trial, UI, state)
     local _, control = UI.makeSection(page,"Auto Passive")
     local _, refreshToggle = UI.makeToggle(control,"Ativar Auto Passive",
         "AutoPassiveEnabled","Para ao obter qualquer passiva selecionada",getCFG)
+    UI.makeToggle(control,"Trocar passivas protegidas",
+        "AutoPassiveReplaceProtected","Continua com míticas que não são seu alvo",getCFG)
     local status = UI.makeLabel(control,"Status: aguardando",T.TextSub)
     status.Size=UDim2.new(1,0,0,36)
     local rolls = UI.makeLabel(control,"Rerolls: 0",T.TextSub)
     UI.makeButton(control,"Parar",T.Card,function()
-        getCFG().AutoPassiveEnabled=false
-        state.passiveStatus="Parado pelo jogador"
+        if passive then passive.cancel()
+        else
+            getCFG().AutoPassiveEnabled=false
+            state.passiveStatus="Parado pelo jogador"
+        end
         refreshToggle()
     end)
 
