@@ -29,6 +29,7 @@ local function init(ctx)
     local function step()
         local cfg = getCFG()
         if not cfg.AutoCastleEnabled then state.castleStatus = "OFF"; return end
+        if state.postEventReturnPending or state.postTrialReturnPending then return end
         resolve()
         if not CastleRemote then return end
 

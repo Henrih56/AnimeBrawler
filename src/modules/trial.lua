@@ -26,6 +26,20 @@ local function init(ctx)
     local lastButtonApproach = -math.huge
     local wasInActiveTrial = false
     local trialAbsentSince = nil
+    local resultConnection = nil
+
+    local function watchResult()
+        if resultConnection or not (R.TrialAction and R.TrialAction:IsA("RemoteEvent")) then return end
+        resultConnection = R.TrialAction.OnClientEvent:Connect(function(kind)
+            local cfg = getCFG()
+            if kind == "Result" and wasInActiveTrial
+                and (cfg.Enabled or cfg.FighterModeEnabled or cfg.AutoStarsEnabled) then
+                wasInActiveTrial = false
+                trialAbsentSince = nil
+                state.postTrialReturnPending = true
+            end
+        end)
+    end
 
     local function getContinuePrompt(trialId, roomNumber)
         local runtime = WS:FindFirstChild("TrialRuntime")
@@ -128,6 +142,13 @@ local function init(ctx)
         local cfg = getCFG()
         local secs = getSecsUntilNext()
         state.nextTrialSeconds = secs
+        watchResult()
+        local activeId = LP:GetAttribute("ActiveTrialId")
+        if activeId then wasInActiveTrial = true end
+        if state.postTrialReturnPending or state.postEventReturnPending then
+            state.trialState = "RETURNING"
+            return
+        end
         if not cfg.AutoTrialEnabled then
             state.trialState = "IDLE"; menuEnterAt = nil
             lobbyId = nil; lobbyObservedAt = nil
@@ -135,7 +156,6 @@ local function init(ctx)
         end
         local fullAuto = cfg.AutoTrialMode ~= "Attack Only"
 
-        local activeId = LP:GetAttribute("ActiveTrialId")
         local inLobby  = LP:GetAttribute("InTrialLobby") == true
         if activeId then
             wasInActiveTrial = true
@@ -282,7 +302,15 @@ local function init(ctx)
         end
     end
 
-    return { step = step }
+    return {
+        step = step,
+        stop = function()
+            if resultConnection then
+                resultConnection:Disconnect()
+                resultConnection = nil
+            end
+        end,
+    }
 end
 
 return init

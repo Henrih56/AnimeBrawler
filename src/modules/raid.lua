@@ -42,6 +42,7 @@ local function init(ctx)
     local function step()
         local cfg = getCFG()
         if not cfg.AutoRaidEnabled then state.raidStatus = "OFF"; return end
+        if state.postEventReturnPending or state.postTrialReturnPending then return end
         resolveRaid()
         if not (RaidStateObj and R.Action) then return end
 

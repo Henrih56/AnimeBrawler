@@ -17,8 +17,7 @@ local function init(page, ctx, farm, stars, clicker, trial, UI, state)
     tog(g, "Auto Equip Best", "AutoEquipBest",  "Equips your strongest fighters")
     tog(g, "Use DPC",         "UseDPC",         "Sends DPC alongside each attack")
     tog(g, "Lock Camera",     "LockCamera",     "")
-    tog(g, "Return After Trial", "AutoFarmReturnAfterTrial", "Travel back to the selected farm world")
-    sli(g, "Farm World (1-8)", "AutoFarmWorld", 1, 8, 1, 0, "World to return to after Trial")
+    sli(g, "Farm World (1-8)", "AutoFarmWorld", 1, 8, 1, 0, "World to farm in")
 
     -- Auto Clicker & Rapid Click
     local _, cl = sec("Auto Clicker & Rapid Click", "rbxassetid://6031225819")
@@ -140,11 +139,11 @@ local function init(page, ctx, farm, stars, clicker, trial, UI, state)
     local btnRow = mk("Frame",{BackgroundTransparency=1,Size=UDim2.new(1,0,0,32)},tg)
     mk("UIListLayout",{FillDirection=Enum.FillDirection.Horizontal,Padding=UDim.new(0,8)},btnRow)
     local refBtn = mk("TextButton",{Size=UDim2.new(0.5,-4,1,0),
-        BackgroundColor3=Color3.fromRGB(28,28,36),Text="Refresh",
+        BackgroundColor3=T.CardHov,Text="Refresh",
         TextColor3=T.Text,Font=F.Semi,TextSize=12,AutoButtonColor=false},btnRow)
     UI.corner(refBtn,7)
     local clrBtn = mk("TextButton",{Size=UDim2.new(0.5,-4,1,0),
-        BackgroundColor3=Color3.fromRGB(28,28,36),Text="Clear",
+        BackgroundColor3=T.CardHov,Text="Clear",
         TextColor3=T.Text,Font=F.Semi,TextSize=12,AutoButtonColor=false},btnRow)
     UI.corner(clrBtn,7)
 

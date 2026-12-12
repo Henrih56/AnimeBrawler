@@ -50,15 +50,29 @@ local function init(page, ctx, farm, stars, clicker, trialModule, UI, state)
     refreshMode()
 
     local _, actBody = UI.makeSection(page,"Manual Actions","rbxassetid://6031225819")
-    UI.makeButton(actBody,"Enter Trial",T.Blue,function()
+    local actionRow = UI.mk("Frame", {
+        BackgroundTransparency=1, Size=UDim2.new(1,0,0,36),
+    }, actBody)
+    UI.mk("UIListLayout", {
+        FillDirection=Enum.FillDirection.Horizontal,
+        Padding=UDim.new(0,8), SortOrder=Enum.SortOrder.LayoutOrder,
+    }, actionRow)
+    local join = UI.makeButton(actionRow,"Join Lobby",T.AccentD,function()
         if R.TrialAction then
             local ok = pcall(function() R.TrialAction:FireServer("MenuEnter") end)
             btnLbl.Text=ok and "Button: sent" or "Button: failed"
         end
     end)
-    UI.makeButton(actBody,"Return",Color3.fromRGB(100,40,50),function()
+    join.Size = UDim2.new(0.5,-4,1,0)
+    join.LayoutOrder = 1
+    local leave = UI.makeButton(actionRow,"Leave Trial",T.Card,function()
         if R.TrialAction then pcall(function() R.TrialAction:FireServer("Return") end) end
     end)
+    leave.Size = UDim2.new(0.5,-4,1,0)
+    leave.LayoutOrder = 2
+    leave.TextColor3 = T.Bad
+    local outline = leave:FindFirstChildOfClass("UIStroke")
+    if outline then outline.Color = T.Bad; outline.Transparency = 0.6 end
 
     -- Atualiza labels
     task.spawn(function()
@@ -80,6 +94,8 @@ local function init(page, ctx, farm, stars, clicker, trialModule, UI, state)
                 statusLbl.Text="Status: MOVING"; statusLbl.TextColor3=T.Warn
             elseif ts=="LOBBY" then
                 statusLbl.Text="Status: LOBBY"; statusLbl.TextColor3=T.Warn
+            elseif ts=="RETURNING" then
+                statusLbl.Text="Status: RETURNING"; statusLbl.TextColor3=T.Warn
             elseif ts=="WAITING" then
                 statusLbl.Text="Status: WAITING"; statusLbl.TextColor3=T.Muted
             else

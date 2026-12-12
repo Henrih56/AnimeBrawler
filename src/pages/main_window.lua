@@ -16,7 +16,7 @@ local function init(ctx, farm, stars, clicker, trial, UI, state)
     local mk     = UI.mk
 
     local WIN_W, WIN_H = 760, 490
-    local SIDE_W       = 220
+    local SIDE_W       = 150
 
     -- ── Protege GUI ──────────────────────────────────────────────────
     local gui = mk("ScreenGui", {
@@ -37,45 +37,27 @@ local function init(ctx, farm, stars, clicker, trial, UI, state)
         Position=UDim2.new(0.5,-WIN_W/2,0.5,-WIN_H/2),
         BackgroundColor3=T.Bg, BorderSizePixel=0, ClipsDescendants=true,
     }, gui)
-    UI.corner(main,10)
-    UI.stroke(main,T.StrokeL,0,1.5)
+    UI.corner(main,8)
+    UI.stroke(main,T.Stroke,0.3,1)
 
     -- ── Topbar ───────────────────────────────────────────────────────
     local top = mk("Frame", {
-        Size=UDim2.new(1,0,0,46), BackgroundColor3=T.Sidebar, BorderSizePixel=0, ZIndex=10,
+        Size=UDim2.new(1,0,0,48), BackgroundColor3=T.Sidebar, BorderSizePixel=0, ZIndex=10,
     }, main)
-    UI.corner(top,10)
+    UI.corner(top,8)
     mk("Frame",{BackgroundColor3=T.Sidebar,BorderSizePixel=0,
         Position=UDim2.new(0,0,1,-8),Size=UDim2.new(1,0,0,8),ZIndex=10},top)
 
-    -- Linha accent
-    local al = mk("Frame",{BackgroundColor3=T.Accent,BorderSizePixel=0,
-        Position=UDim2.new(0,10,1,-3),Size=UDim2.new(1,-20,0,2),ZIndex=11},top)
-    UI.corner(al,1)
-    local ag = Instance.new("UIGradient")
-    ag.Color = ColorSequence.new({
-        ColorSequenceKeypoint.new(0,T.AccentD),
-        ColorSequenceKeypoint.new(0.5,T.AccentB),
-        ColorSequenceKeypoint.new(1,T.AccentD),
-    })
-    ag.Parent = al
+    mk("Frame",{BackgroundColor3=T.Stroke,BorderSizePixel=0,
+        Position=UDim2.new(0,0,1,-1),Size=UDim2.new(1,0,0,1),ZIndex=11},top)
 
-    -- Logo
-    local logoBg = mk("Frame",{Size=UDim2.new(0,28,0,28),Position=UDim2.new(0,12,0.5,-14),
-        BackgroundColor3=T.Accent,BorderSizePixel=0,ZIndex=11},top)
-    UI.corner(logoBg,7)
-    local lg = Instance.new("UIGradient")
-    lg.Color = ColorSequence.new({ColorSequenceKeypoint.new(0,T.Accent),ColorSequenceKeypoint.new(1,T.AccentB)})
-    lg.Rotation=45; lg.Parent=logoBg
-    UI.makeIcon(logoBg, UI.ICO.farm, "F", 18, T.White)
-
-    mk("TextLabel",{BackgroundTransparency=1,Position=UDim2.new(0,48,0,5),
-        Size=UDim2.new(0,180,0,18),Font=F.Title,Text="Lunar Farm",
-        TextColor3=T.Text,TextSize=14,TextXAlignment=Enum.TextXAlignment.Left,ZIndex=11},top)
-    mk("TextLabel",{BackgroundTransparency=1,Position=UDim2.new(0,48,0,23),
-        Size=UDim2.new(0,220,0,13),Font=F.Reg,
+    mk("TextLabel",{BackgroundTransparency=1,Position=UDim2.new(0,16,0,8),
+        Size=UDim2.new(1,-136,0,18),Font=F.Bold,Text="Lunar Farm",
+        TextColor3=T.Text,TextSize=15,TextXAlignment=Enum.TextXAlignment.Left,ZIndex=11},top)
+    mk("TextLabel",{BackgroundTransparency=1,Position=UDim2.new(0,16,0,28),
+        Size=UDim2.new(1,-136,0,13),Font=F.Reg,
         Text="Anime Brawlers Simulator  ·  v3.0",
-        TextColor3=T.Muted,TextSize=10,TextXAlignment=Enum.TextXAlignment.Left,ZIndex=11},top)
+        TextColor3=T.Muted,TextSize=11,TextXAlignment=Enum.TextXAlignment.Left,ZIndex=11},top)
 
     local function mkWinBtn(xOff,sym,hoverC)
         local b = mk("TextButton",{AnchorPoint=Vector2.new(1,0.5),
@@ -87,8 +69,8 @@ local function init(ctx, farm, stars, clicker, trial, UI, state)
         b.MouseLeave:Connect(function() b.BackgroundColor3=T.Card end)
         return b
     end
-    local closeBtn = mkWinBtn(-10,"x",Color3.fromRGB(180,50,60))
-    local miniBtn  = mkWinBtn(-42,"-",T.CardHov)
+    local closeBtn = mkWinBtn(-12,"×",T.Bad)
+    local miniBtn  = mkWinBtn(-46,"–",T.CardHov)
 
     -- Drag
     do
@@ -112,24 +94,49 @@ local function init(ctx, farm, stars, clicker, trial, UI, state)
 
     -- ── Body ─────────────────────────────────────────────────────────
     local body = mk("Frame",{BackgroundTransparency=1,
-        Position=UDim2.new(0,0,0,46),Size=UDim2.new(1,0,1,-46)},main)
+        Position=UDim2.new(0,0,0,48),Size=UDim2.new(1,0,1,-48)},main)
 
     -- Sidebar
+    mk("Frame",{BackgroundColor3=T.Sidebar,BorderSizePixel=0,
+        Size=UDim2.new(0,SIDE_W,1,0),ZIndex=0},body)
     local sidebar = mk("ScrollingFrame",{
-        BackgroundColor3=T.Sidebar,BorderSizePixel=0,
-        Position=UDim2.new(0,0,0,0),Size=UDim2.new(0,SIDE_W,1,0),
+        BackgroundTransparency=1,BorderSizePixel=0,
+        Position=UDim2.new(0,10,0,10),Size=UDim2.new(0,SIDE_W-20,1,-74),
         CanvasSize=UDim2.new(0,0,0,0),AutomaticCanvasSize=Enum.AutomaticSize.Y,
         ScrollBarThickness=2,ScrollBarImageColor3=T.Stroke,
         ScrollingDirection=Enum.ScrollingDirection.Y,ClipsDescendants=true,
     },body)
-    UI.padding(sidebar,8,12,0,0)
-    mk("UIListLayout",{Padding=UDim.new(0,2),SortOrder=Enum.SortOrder.LayoutOrder},sidebar)
+    mk("UIListLayout",{Padding=UDim.new(0,6),SortOrder=Enum.SortOrder.LayoutOrder},sidebar)
 
-    -- Divider
-    mk("Frame",{BackgroundColor3=T.StrokeL,BorderSizePixel=0,
-        Position=UDim2.new(0,SIDE_W,0,0),Size=UDim2.new(0,1,1,0)},body)
+    local profile = mk("Frame",{Name="ProfileCard",AnchorPoint=Vector2.new(0,1),
+        Position=UDim2.new(0,0,1,0),Size=UDim2.new(0,SIDE_W,0,64),
+        BackgroundColor3=T.Sidebar,BorderSizePixel=0},body)
+    mk("Frame",{Size=UDim2.new(1,0,0,1),BackgroundColor3=T.Stroke,BorderSizePixel=0},profile)
+    local avatar = mk("ImageLabel",{Position=UDim2.new(0,10,0.5,-18),Size=UDim2.new(0,36,0,36),
+        BackgroundColor3=T.Card,BorderSizePixel=0,Image=""},profile)
+    UI.corner(avatar,18)
+    UI.stroke(avatar,T.Stroke,0.4)
+    local online = mk("Frame",{AnchorPoint=Vector2.new(1,1),
+        Position=UDim2.new(1,2,1,2),Size=UDim2.fromOffset(10,10),
+        BackgroundColor3=T.Good,BorderSizePixel=0},avatar)
+    UI.corner(online,5)
+    UI.stroke(online,T.Sidebar,0,1)
+    mk("TextLabel",{BackgroundTransparency=1,Position=UDim2.new(0,54,0,16),
+        Size=UDim2.new(1,-62,0,16),Font=F.Med,Text=LP.DisplayName,TextColor3=T.Text,
+        TextSize=12,TextTruncate=Enum.TextTruncate.AtEnd,TextXAlignment=Enum.TextXAlignment.Left},profile)
+    mk("TextLabel",{BackgroundTransparency=1,Position=UDim2.new(0,54,0,33),
+        Size=UDim2.new(1,-62,0,12),Font=F.Reg,Text="@"..LP.Name,TextColor3=T.TextSub,
+        TextSize=10,TextTruncate=Enum.TextTruncate.AtEnd,TextXAlignment=Enum.TextXAlignment.Left},profile)
+    task.spawn(function()
+        local ok, image = pcall(function()
+            return Players:GetUserThumbnailAsync(LP.UserId,Enum.ThumbnailType.HeadShot,Enum.ThumbnailSize.Size48x48)
+        end)
+        if ok and avatar.Parent then avatar.Image=image end
+    end)
 
     -- Content
+    mk("Frame",{BackgroundColor3=T.Stroke,BorderSizePixel=0,
+        Position=UDim2.new(0,SIDE_W,0,0),Size=UDim2.new(0,1,1,0)},body)
     local content = mk("Frame",{BackgroundColor3=T.Panel,BorderSizePixel=0,
         Position=UDim2.new(0,SIDE_W+1,0,0),Size=UDim2.new(1,-(SIDE_W+1),1,0),
         ClipsDescendants=true},body)
@@ -159,49 +166,44 @@ local function init(ctx, farm, stars, clicker, trial, UI, state)
             item.nameLbl.TextColor3 = on and T.Text or T.TextSub
             item.nameLbl.Font       = on and F.Semi or F.Reg
             TweenSvc:Create(item.iconBg,TweenInfo.new(0.12),{
-                BackgroundColor3=on and T.Accent or T.Card}):Play()
-            item.iconRef.TextColor3 = on and T.White or T.TextSub
+                BackgroundTransparency=on and 0 or 1}):Play()
             item.page.Visible = on
         end
     end
 
     local function makeSideGroup(title)
         sideOrder = sideOrder + 1
-        local lbl = mk("TextLabel",{BackgroundTransparency=1,
+        mk("TextLabel",{BackgroundTransparency=1,
             Size=UDim2.new(1,-16,0,22),Font=F.Bold,Text=title:upper(),
-            TextColor3=T.Accent,TextSize=9,
+            TextColor3=T.TextSub,TextSize=9,
             TextXAlignment=Enum.TextXAlignment.Left,LayoutOrder=sideOrder},sidebar)
-        UI.padding(lbl,0,0,14,0)
     end
 
-    local function makeSideItem(icon,name)
+    local function makeSideItem(_,name)
         sideOrder = sideOrder + 1
         local page = mk("ScrollingFrame",{Visible=false,BackgroundTransparency=1,
             Size=UDim2.new(1,0,1,0),CanvasSize=UDim2.new(0,0,0,0),
             AutomaticCanvasSize=Enum.AutomaticSize.Y,ScrollBarThickness=3,
             ScrollBarImageColor3=T.Accent,BorderSizePixel=0},pages)
-        UI.padding(page,14,20,16,16)
+        UI.padding(page,12,12,12,12)
         mk("UIListLayout",{Padding=UDim.new(0,10),SortOrder=Enum.SortOrder.LayoutOrder},page)
 
-        local btn = mk("TextButton",{Size=UDim2.new(1,-8,0,36),
+        local btn = mk("TextButton",{Size=UDim2.new(1,0,0,34),
             BackgroundColor3=Color3.new(0,0,0),BackgroundTransparency=1,
             Text="",AutoButtonColor=false,LayoutOrder=sideOrder},sidebar)
-        UI.corner(btn,8); UI.padding(btn,0,0,10,8)
+        UI.corner(btn,6)
 
-        local iconBg = mk("Frame",{Size=UDim2.new(0,26,0,26),
-            AnchorPoint=Vector2.new(0,0.5),Position=UDim2.new(0,0,0.5,0),
-            BackgroundColor3=T.Card,BorderSizePixel=0},btn)
-        UI.corner(iconBg,7)
-
-        local iconRef = UI.makeIcon(iconBg, icon, name:sub(1,1):upper(), 16)
+        local iconBg = mk("Frame",{Size=UDim2.new(0,3,1,-14),
+            Position=UDim2.new(0,0,0,7),BackgroundColor3=T.Accent,
+            BackgroundTransparency=1,BorderSizePixel=0},btn)
+        UI.corner(iconBg,2)
 
         local nameLbl = mk("TextLabel",{BackgroundTransparency=1,
-            Position=UDim2.new(0,34,0,0),Size=UDim2.new(1,-34,1,0),
-            Font=F.Semi,Text=name,TextColor3=T.TextSub,TextSize=12,
+            Position=UDim2.new(0,14,0,0),Size=UDim2.new(1,-24,1,0),
+            Font=F.Med,Text=name,TextColor3=T.TextSub,TextSize=13,
             TextXAlignment=Enum.TextXAlignment.Left},btn)
 
-        local entry = {name=name,page=page,btn=btn,nameLbl=nameLbl,iconBg=iconBg,
-            iconRef=iconRef}
+        local entry = {name=name,page=page,btn=btn,nameLbl=nameLbl,iconBg=iconBg}
         table.insert(sideItems,entry)
         btn.MouseButton1Click:Connect(function() setSideActive(name) end)
         btn.MouseEnter:Connect(function()
@@ -213,20 +215,19 @@ local function init(ctx, farm, stars, clicker, trial, UI, state)
         return page
     end
 
-    local ICO = UI.ICO
     makeSideGroup("Farm")
-    local farmPage    = makeSideItem(ICO.farm,    "Auto Farm")
-    local targetsPage = makeSideItem(ICO.targets, "Targets")
+    local farmPage    = makeSideItem(nil, "Auto Farm")
+    local targetsPage = makeSideItem(nil, "Targets")
     makeSideGroup("Automation")
-    local starsPage   = makeSideItem(ICO.stars,   "Auto Stars")
-    local trialPage   = makeSideItem(ICO.trial,   "Auto Trial")
+    local starsPage   = makeSideItem(nil, "Auto Stars")
+    local trialPage   = makeSideItem(nil, "Auto Trial")
     makeSideGroup("Events")
-    local raidPage    = makeSideItem(ICO.raid,    "Auto Raid")
-    local riftPage    = makeSideItem(ICO.rift,    "Auto Rift")
-    local castlePage  = makeSideItem(ICO.castle,  "Auto Castle")
-    local questPage   = makeSideItem(ICO.quest,   "Auto Quest")
+    local raidPage    = makeSideItem(nil, "Auto Raid")
+    local riftPage    = makeSideItem(nil, "Auto Rift")
+    local castlePage  = makeSideItem(nil, "Auto Castle")
+    local questPage   = makeSideItem(nil, "Auto Quest")
     makeSideGroup("System")
-    local miscPage    = makeSideItem(ICO.settings,"Settings")
+    local miscPage    = makeSideItem(nil,"Settings")
 
     -- ── Carrega paginas ──────────────────────────────────────────────
     local BASE = ctx.BASE or ""
@@ -264,20 +265,18 @@ local function init(ctx, farm, stars, clicker, trial, UI, state)
     local function setMin(v)
         minimized = v
         body.Visible = not v
-        main.Size = v and UDim2.new(0,WIN_W,0,46) or fullSize
-        miniBtn.Text = v and "+" or "-"
+        main.Size = v and UDim2.new(0,WIN_W,0,48) or fullSize
+        miniBtn.Text = v and "+" or "–"
     end
     closeBtn.MouseButton1Click:Connect(function()
         state.RUNNING = false
+        trial.stop()
         main.Visible  = false
     end)
     miniBtn.MouseButton1Click:Connect(function() setMin(not minimized) end)
     UIS.InputBegan:Connect(function(inp,gp)
         if gp then return end
-        if inp.KeyCode == Enum.KeyCode.Insert then
-            if not main.Visible then main.Visible = true end
-            setMin(not minimized)
-        end
+        if inp.KeyCode == Enum.KeyCode.RightShift then main.Visible = not main.Visible end
     end)
 
     -- ── Loops principais ─────────────────────────────────────────────
@@ -293,34 +292,109 @@ local function init(ctx, farm, stars, clicker, trial, UI, state)
 
     local returnStartedAt = nil
     local lastReturnRequest = -math.huge
-    local function returnFromTrial()
-        if not state.postTrialReturnPending then
-            returnStartedAt = nil
+    local lastTrialExitRequest = -math.huge
+    local observedEvent = false
+    local eventAbsentSince = nil
+    local blockedWorld = nil
+    local lastWorldConflict = nil
+    local function clickTrialReturn()
+        local playerGui = LP:FindFirstChild("PlayerGui")
+        local trialGui = playerGui and playerGui:FindFirstChild("TrialUI")
+        local result = trialGui and trialGui:FindFirstChild("TrialResult")
+        local body = result and result:FindFirstChild("ResultBody")
+        local details = body and body:FindFirstChild("ResultDetails")
+        local button = details and details:FindFirstChild("Return")
+        if not (result and result.Visible and button and button:IsA("GuiButton")) then
             return false
         end
+        local ok, err = pcall(function() button:Activate() end)
+        if not ok then warn("[Lunar Farm] Trial return button failed: " .. tostring(err)) end
+        return ok
+    end
+    local function returnFromEvent()
         local cfg = getCFG()
         local world
-        if cfg.Enabled and cfg.AutoFarmReturnAfterTrial then
+        if cfg.Enabled or cfg.FighterModeEnabled then
             world = tonumber(cfg.AutoFarmWorld)
-        elseif cfg.AutoStarsEnabled and cfg.AutoStarsReturnAfterTrial then
-            local star = stars.getSelectedStar()
-            world = star and star[1]
+        elseif cfg.AutoStarsEnabled then
+            world = tonumber(cfg.AutoStarsWorld)
         end
         if not world or world % 1 ~= 0 or world < 1 or world > 8 then
             state.postTrialReturnPending = false
+            state.postEventReturnPending = false
+            returnStartedAt = nil
             return false
+        end
+        if blockedWorld and blockedWorld ~= world then
+            blockedWorld = nil
+            state.travelBlockedWorld = nil
         end
         local n = now()
-        returnStartedAt = returnStartedAt or n
+        local activeEvent = LP:GetAttribute("ActiveTrialId")
+            or LP:GetAttribute("ActiveRaidId")
+            or LP:GetAttribute("ActiveRiftId")
+            or LP:GetAttribute("ActiveCastleId")
+        local storage = game:GetService("ReplicatedStorage")
+        local raidState = storage:FindFirstChild("RaidState")
+        local riftState = storage:FindFirstChild("RiftState")
+        local eventForming = not (state.postTrialReturnPending or state.postEventReturnPending)
+            and ((cfg.AutoRaidEnabled and raidState and raidState:GetAttribute("State") == "RAID_FORMING")
+            or (cfg.AutoRiftEnabled and riftState and riftState:GetAttribute("State") == "RIFT_FORMING")
+            or (cfg.AutoTrialEnabled and state.trialState == "GOING"))
+        state.eventTravelSuspended = eventForming and true or false
+        if (activeEvent or eventForming) and not state.postTrialReturnPending then
+            returnStartedAt = nil
+        end
+        if activeEvent then
+            observedEvent = true
+            eventAbsentSince = nil
+        elseif observedEvent then
+            eventAbsentSince = eventAbsentSince or n
+            if n - eventAbsentSince >= 2 then
+                observedEvent = false
+                eventAbsentSince = nil
+                state.postEventReturnPending = true
+                blockedWorld = nil
+                state.travelBlockedWorld = nil
+            end
+        end
+        if state.postTrialReturnPending then
+            returnStartedAt = returnStartedAt or n
+        end
+        if returnStartedAt and n - returnStartedAt > 25 then
+            state.postTrialReturnPending = false
+            state.postEventReturnPending = false
+            returnStartedAt = nil
+            blockedWorld = world
+            state.travelBlockedWorld = world
+            warn("[Lunar Farm] Return to world " .. world .. " was not confirmed")
+            return false
+        end
+        if state.postTrialReturnPending and (LP:GetAttribute("InTrialLobby") == true
+            or LP:GetAttribute("ActiveTrialId")) then
+            if n - lastTrialExitRequest >= 2 then
+                lastTrialExitRequest = n
+                if not clickTrialReturn() and R.TrialAction then
+                    local ok, err = pcall(function() R.TrialAction:FireServer("Return") end)
+                    if not ok then warn("[Lunar Farm] Trial exit failed: " .. tostring(err)) end
+                end
+            end
+            return true
+        end
+        if activeEvent or eventAbsentSince or eventForming
+            or LP:GetAttribute("InTrialLobby") == true then
+            return true
+        end
         if tonumber(LP:GetAttribute("VisibleIslandWorld")) == world then
             state.postTrialReturnPending = false
+            state.postEventReturnPending = false
+            returnStartedAt = nil
+            blockedWorld = nil
+            state.travelBlockedWorld = nil
             return false
         end
-        if n - returnStartedAt > 20 then
-            state.postTrialReturnPending = false
-            warn("[Lunar Farm] Travel to world " .. world .. " was not confirmed")
-            return false
-        end
+        if blockedWorld == world then return true end
+        returnStartedAt = returnStartedAt or n
         if R.Action and n - lastReturnRequest >= 2 then
             lastReturnRequest = n
             local ok, err = pcall(function() R.Action:FireServer("Travel", world) end)
@@ -331,7 +405,7 @@ local function init(ctx, farm, stars, clicker, trial, UI, state)
 
     loopWhile(function()
         R.resolve()
-        if not returnFromTrial() then farm.step() end
+        if not returnFromEvent() then farm.step() end
     end, 0.05)
 
     loopWhile(function()
@@ -345,7 +419,19 @@ local function init(ctx, farm, stars, clicker, trial, UI, state)
     end, 0.001)
 
     loopWhile(function()
-        if not state.postTrialReturnPending then stars.step() end
+        local cfg = getCFG()
+        local conflict = (cfg.Enabled or cfg.FighterModeEnabled) and cfg.AutoStarsEnabled
+            and tonumber(cfg.AutoFarmWorld) ~= tonumber(cfg.AutoStarsWorld)
+        if conflict and lastWorldConflict ~= tostring(cfg.AutoFarmWorld) .. ":" .. tostring(cfg.AutoStarsWorld) then
+            lastWorldConflict = tostring(cfg.AutoFarmWorld) .. ":" .. tostring(cfg.AutoStarsWorld)
+            warn("[Lunar Farm] Farm and Stars worlds differ; Farm world takes priority")
+        elseif not conflict then
+            lastWorldConflict = nil
+        end
+        if not (conflict or state.postTrialReturnPending or state.postEventReturnPending
+            or state.eventTravelSuspended
+            or observedEvent or eventAbsentSince or state.travelBlockedWorld
+            or LP:GetAttribute("InTrialLobby") == true) then stars.step() end
     end, 0.1)
     loopWhile(function() trial.step()  end, 0.1)
 

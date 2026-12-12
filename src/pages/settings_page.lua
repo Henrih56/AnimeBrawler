@@ -37,12 +37,14 @@ local function init(page, ctx, farm, stars, clicker, trial, UI, state)
         cfg.FighterModeEnabled=false; cfg.AutoFeedEnabled=false
         cfg.AutoClickerEnabled=false; cfg.RapidFireEnabled=false
         state.RUNNING = false
+        trial.stop()
         clicker.disableServer()
     end)
     stop.TextColor3 = T.Bad
     local close = action(controls,"Close UI",T.Card,function()
         if state.gui and state.gui.Parent then
             state.RUNNING = false
+            trial.stop()
             clicker.disableServer()
             task.wait(0.1)
             state.gui:Destroy()

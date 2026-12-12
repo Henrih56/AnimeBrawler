@@ -36,6 +36,7 @@ local function init(ctx)
     local function step()
         local cfg = getCFG()
         if not cfg.AutoRiftEnabled then state.riftStatus = "OFF"; return end
+        if state.postEventReturnPending or state.postTrialReturnPending then return end
         resolveRift()
         if not (RiftStateObj and R.Action) then return end
 

@@ -12,8 +12,8 @@ local function init(page, ctx, farm, starsModule, clicker, trial, UI, state)
     local _, mainBody = UI.makeSection(page, "Auto Stars", "rbxassetid://6031068426")
     UI.makeToggle(mainBody, "Enabled",   "AutoStarsEnabled", "Automatically opens stars", getCFG)
     UI.makeSlider(mainBody, "Delay (s)", "AutoStarsDelay",   0.3, 10, 0.1, 1, "", getCFG)
-    UI.makeToggle(mainBody, "Return After Trial", "AutoStarsReturnAfterTrial",
-        "Travel to the selected star's world", getCFG)
+    local _, setStarWorld = UI.makeSlider(mainBody, "Star World (1-8)", "AutoStarsWorld",
+        1, 8, 1, 0, "World to open stars in", getCFG)
 
     local statusLbl = UI.makeLabel(mainBody, "Status: OFF", T.Muted)
     statusLbl.Font = F.Bold; statusLbl.TextSize = 13
@@ -26,6 +26,19 @@ local function init(page, ctx, farm, starsModule, clicker, trial, UI, state)
     local starBtnRefs = {}
     local function refreshBtns()
         local cur = getCFG().AutoStarsMode or "Best Unlocked"
+        if cur ~= "Best Unlocked" then
+            local matchesWorld = false
+            for _, option in ipairs(starsModule.STARS_OPTIONS) do
+                if option[2] == cur and option[1] == tonumber(getCFG().AutoStarsWorld) then
+                    matchesWorld = true
+                    break
+                end
+            end
+            if not matchesWorld then
+                cur = "Best Unlocked"
+                getCFG().AutoStarsMode = cur
+            end
+        end
         for _, info in ipairs(starBtnRefs) do
             local on = info.k == cur
             info.b.BackgroundColor3 = on and T.Accent or T.Card
@@ -37,7 +50,11 @@ local function init(page, ctx, farm, starsModule, clicker, trial, UI, state)
     local function addBtn(key, label, cost)
         local txt = label .. (cost and ("  ¥" .. math.floor(cost / 1000) .. "K") or "")
         local b = UI.makeButton(selBody, txt, T.Card, function()
-            getCFG().AutoStarsMode = key; refreshBtns()
+            getCFG().AutoStarsMode = key
+            for _, option in ipairs(OPTS) do
+                if option[2] == key then setStarWorld(option[1]); break end
+            end
+            refreshBtns()
         end)
         table.insert(starBtnRefs, {k = key, b = b})
     end
@@ -119,7 +136,7 @@ local function init(page, ctx, farm, starsModule, clicker, trial, UI, state)
 
     local pickerBtn = mk("TextButton", {
         Size = UDim2.new(1, -44, 1, 0), LayoutOrder = 1,
-        BackgroundColor3 = Color3.fromRGB(28, 28, 36),
+        BackgroundColor3 = T.CardHov,
         Text = "  No fighter selected",
         TextColor3 = T.TextSub, Font = F.Reg, TextSize = 11,
         TextXAlignment = Enum.TextXAlignment.Left, AutoButtonColor = false,
@@ -141,7 +158,7 @@ local function init(page, ctx, farm, starsModule, clicker, trial, UI, state)
         Size = UDim2.new(1, 0, 0, 0), Visible = false, LayoutOrder = 5,
         AutomaticCanvasSize = Enum.AutomaticSize.Y, CanvasSize = UDim2.new(0, 0, 0, 0),
         ScrollBarThickness = 3, ScrollBarImageColor3 = T.Accent,
-        BackgroundColor3 = Color3.fromRGB(20, 20, 28), BorderSizePixel = 0,
+        BackgroundColor3 = T.Card, BorderSizePixel = 0,
         ClipsDescendants = true, ScrollingDirection = Enum.ScrollingDirection.Y,
     }, rarCard)
     UI.corner(pickerList, 8)
@@ -247,7 +264,7 @@ local function init(page, ctx, farm, starsModule, clicker, trial, UI, state)
 
             local row = mk("TextButton", {
                 Size = UDim2.new(1, 0, 0, 30), LayoutOrder = i,
-                BackgroundColor3 = isSel and Color3.fromRGB(40, 40, 60) or Color3.fromRGB(26, 26, 34),
+                BackgroundColor3 = isSel and T.AccentD or T.CardHov,
                 Text = "", AutoButtonColor = false,
             }, pickerList)
             UI.corner(row, 5)

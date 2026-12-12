@@ -45,9 +45,11 @@ local function init(ctx)
     end
 
     local function getBestStar()
-        local w = tonumber(LP:GetAttribute("CurrentWorld") or LP:GetAttribute("World") or 1) or 1
+        local w = tonumber(getCFG().AutoStarsWorld) or 1
         for i = #STARS_OPTIONS, 1, -1 do
-            if STARS_OPTIONS[i][1] <= w then return STARS_OPTIONS[i] end
+            if STARS_OPTIONS[i][1] == w and STARS_OPTIONS[i][2] ~= "DripStar" then
+                return STARS_OPTIONS[i]
+            end
         end
         return STARS_OPTIONS[1]
     end
@@ -56,7 +58,7 @@ local function init(ctx)
         local mode = getCFG().AutoStarsMode or "Best Unlocked"
         if mode == "Best Unlocked" then return getBestStar() end
         for _, opt in ipairs(STARS_OPTIONS) do
-            if opt[2] == mode then return opt end
+            if opt[2] == mode and opt[1] == (tonumber(getCFG().AutoStarsWorld) or 1) then return opt end
         end
         return getBestStar()
     end

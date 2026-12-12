@@ -48,6 +48,7 @@ local state = {
     starOpenCount = 0,
     lastOpenedStar= "-",
     postTrialReturnPending = false,
+    postEventReturnPending = false,
 }
 
 -- Contexto passado para cada modulo

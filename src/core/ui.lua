@@ -1,323 +1,195 @@
--- core/ui.lua
--- Tema, fontes, helpers de criacao de widgets reutilizaveis
-
+-- Lua / src/core/ui.lua / executor Roblox / controles Lunar adaptados ao estado do AnimeBrawler.
 local TweenService = game:GetService("TweenService")
-local UIS          = game:GetService("UserInputService")
+local Input = game:GetService("UserInputService")
 
 local UI = {}
-
--- ── Tema ────────────────────────────────────────────────────────────
 UI.T = {
-    Bg      = Color3.fromRGB(10,  10,  13),
-    Sidebar = Color3.fromRGB(14,  14,  18),
-    Panel   = Color3.fromRGB(18,  18,  22),
-    Card    = Color3.fromRGB(24,  24,  30),
-    CardHov = Color3.fromRGB(32,  32,  40),
-    Stroke  = Color3.fromRGB(55,  55,  70),
-    StrokeL = Color3.fromRGB(38,  38,  50),
-    Accent  = Color3.fromRGB(130, 100, 255),
-    AccentB = Color3.fromRGB(80,  140, 255),
-    AccentD = Color3.fromRGB(90,  70,  180),
-    Text    = Color3.fromRGB(235, 235, 245),
-    TextSub = Color3.fromRGB(145, 145, 165),
-    Muted   = Color3.fromRGB(85,  85,  105),
-    Good    = Color3.fromRGB(80,  220, 140),
-    Warn    = Color3.fromRGB(255, 190, 70),
-    Bad     = Color3.fromRGB(255, 75,  100),
-    Blue    = Color3.fromRGB(80,  155, 255),
-    Gold    = Color3.fromRGB(255, 210, 60),
-    White   = Color3.fromRGB(255, 255, 255),
-    TogOn   = Color3.fromRGB(130, 100, 255),
-    TogOff  = Color3.fromRGB(38,  38,  50),
+    Bg=Color3.fromRGB(18,18,20), Sidebar=Color3.fromRGB(24,24,27),
+    Panel=Color3.fromRGB(18,18,20), Card=Color3.fromRGB(30,30,34),
+    CardHov=Color3.fromRGB(44,44,52), Stroke=Color3.fromRGB(50,50,56),
+    StrokeL=Color3.fromRGB(40,40,46), Accent=Color3.fromRGB(88,101,242),
+    AccentB=Color3.fromRGB(88,101,242), AccentD=Color3.fromRGB(66,76,170),
+    Text=Color3.fromRGB(235,235,238), TextSub=Color3.fromRGB(140,140,148),
+    Muted=Color3.fromRGB(140,140,148), Good=Color3.fromRGB(72,182,120),
+    Warn=Color3.fromRGB(255,190,70), Bad=Color3.fromRGB(220,90,90),
+    Blue=Color3.fromRGB(88,101,242), Gold=Color3.fromRGB(255,210,60),
+    White=Color3.new(1,1,1), TogOn=Color3.fromRGB(88,101,242),
+    TogOff=Color3.fromRGB(36,36,42),
 }
-
--- ── Fontes ──────────────────────────────────────────────────────────
-UI.F = {
-    Title = Enum.Font.GothamBlack,
-    Bold  = Enum.Font.GothamBold,
-    Semi  = Enum.Font.GothamSemibold,
-    Med   = Enum.Font.GothamMedium,
-    Reg   = Enum.Font.Gotham,
-    Mono  = Enum.Font.RobotoMono,
-}
-
--- ── Icones (identificadores internos, sem dependencia de imagens externas) ──
-UI.ICO = {
-    farm="AF", targets="TG", stars="ST", trial="TR", raid="RD",
-    rift="RF", castle="CS", quest="QS", settings="SET",
-}
-
--- ── Primitivos ──────────────────────────────────────────────────────
-function UI.mk(class, props, parent)
-    local o = Instance.new(class)
-    for k, v in pairs(props or {}) do pcall(function() o[k] = v end) end
-    if parent then o.Parent = parent end
-    return o
-end
-
-function UI.corner(parent, r)
-    return UI.mk("UICorner", {CornerRadius = UDim.new(0, r or 6)}, parent)
-end
-
-function UI.stroke(parent, color, trans, thick)
-    return UI.mk("UIStroke", {Color=color, Transparency=trans or 0.4, Thickness=thick or 1}, parent)
-end
-
-function UI.padding(parent, a, b, c, d)
-    return UI.mk("UIPadding", {
-        PaddingTop    = UDim.new(0, a or 0),
-        PaddingBottom = UDim.new(0, b or a or 0),
-        PaddingLeft   = UDim.new(0, c or a or 0),
-        PaddingRight  = UDim.new(0, d or c or a or 0),
-    }, parent)
-end
-
--- ── Widgets ─────────────────────────────────────────────────────────
+UI.F = {Title=Enum.Font.GothamBold, Bold=Enum.Font.GothamBold,
+    Semi=Enum.Font.GothamMedium, Med=Enum.Font.GothamMedium,
+    Reg=Enum.Font.Gotham, Mono=Enum.Font.Code}
 local T, F = UI.T, UI.F
 
-function UI.makeIcon(parent, imageId, fallback, size, color)
-    return UI.mk("TextLabel", {
-        BackgroundTransparency=1, Size=UDim2.new(1,0,1,0),
-        Font=F.Bold, Text=type(imageId)=="string" and not imageId:find("rbxassetid://",1,true)
-            and imageId or fallback, TextColor3=color or T.TextSub,
-        TextSize=math.min(size, 11), TextXAlignment=Enum.TextXAlignment.Center,
-        TextYAlignment=Enum.TextYAlignment.Center,
-    }, parent)
+function UI.mk(class, props, parent)
+    local obj = Instance.new(class)
+    for key, value in pairs(props or {}) do obj[key] = value end
+    if parent then obj.Parent = parent end
+    return obj
+end
+
+function UI.corner(parent, radius)
+    return UI.mk("UICorner", {CornerRadius=UDim.new(0,radius or 8)}, parent)
+end
+
+function UI.stroke(parent, color, transparency, thickness)
+    return UI.mk("UIStroke", {Color=color or T.Stroke,
+        Transparency=transparency or 0,Thickness=thickness or 1}, parent)
+end
+
+function UI.padding(parent, top, bottom, left, right)
+    return UI.mk("UIPadding", {PaddingTop=UDim.new(0,top or 0),
+        PaddingBottom=UDim.new(0,bottom or top or 0),
+        PaddingLeft=UDim.new(0,left or top or 0),
+        PaddingRight=UDim.new(0,right or left or top or 0)},parent)
+end
+
+local function tween(object, props)
+    if object.Parent then
+        TweenService:Create(object,TweenInfo.new(0.14,Enum.EasingStyle.Quad,
+            Enum.EasingDirection.Out),props):Play()
+    end
 end
 
 function UI.makeCard(parent)
-    local c = UI.mk("Frame", {
-        BackgroundColor3 = T.Card, BorderSizePixel = 0,
-        Size = UDim2.new(1,0,0,0), AutomaticSize = Enum.AutomaticSize.Y,
-    }, parent)
-    UI.corner(c, 8)
-    return c
-end
-
--- Section colapsavel. Retorna (grp, body)
-function UI.makeSection(parent, titleText, iconId)
-    local collapsed = false
-    local grp = UI.mk("Frame", {
-        BackgroundTransparency=1, BorderSizePixel=0,
-        Size=UDim2.new(1,0,0,0), AutomaticSize=Enum.AutomaticSize.Y,
-    }, parent)
-    UI.mk("UIListLayout", {Padding=UDim.new(0,6), SortOrder=Enum.SortOrder.LayoutOrder}, grp)
-
-    local hdr = UI.mk("TextButton", {
-        BackgroundTransparency=1, Size=UDim2.new(1,0,0,20),
-        Text="", AutoButtonColor=false, LayoutOrder=0,
-    }, grp)
-
-    local xOff = 0
-    if iconId then
-        local iconHolder = UI.mk("Frame", {BackgroundTransparency=1,
-            Size=UDim2.new(0,12,0,12), Position=UDim2.new(0,0,0.5,-6)}, hdr)
-        UI.makeIcon(iconHolder, titleText:sub(1,1):upper(), "", 12, T.Accent)
-        xOff = 16
-    end
-    UI.mk("TextLabel", {
-        BackgroundTransparency=1,
-        Position=UDim2.new(0,xOff,0,0), Size=UDim2.new(1,-xOff-20,1,0),
-        Font=F.Bold, Text=titleText:upper(),
-        TextColor3=T.TextSub, TextSize=9,
-        TextXAlignment=Enum.TextXAlignment.Left,
-    }, hdr)
-    local arrow = UI.mk("TextLabel", {
-        BackgroundTransparency=1,
-        AnchorPoint=Vector2.new(1,0.5), Position=UDim2.new(1,0,0.5,0),
-        Size=UDim2.new(0,16,0,16),
-        Font=F.Bold, Text="v", TextColor3=T.Muted, TextSize=9,
-        TextXAlignment=Enum.TextXAlignment.Center,
-    }, hdr)
-
-    local line = UI.mk("Frame", {BackgroundColor3=T.Accent, BorderSizePixel=0,
-        Size=UDim2.new(1,0,0,1), LayoutOrder=1}, grp)
-    local lg = Instance.new("UIGradient")
-    lg.Color = ColorSequence.new({
-        ColorSequenceKeypoint.new(0,   T.Accent),
-        ColorSequenceKeypoint.new(0.4, T.AccentB),
-        ColorSequenceKeypoint.new(1,   Color3.fromRGB(18,18,22)),
-    })
-    lg.Parent = line
-
-    local body = UI.mk("Frame", {
-        BackgroundTransparency=1, BorderSizePixel=0,
-        Size=UDim2.new(1,0,0,0), AutomaticSize=Enum.AutomaticSize.Y,
-        LayoutOrder=2,
-    }, grp)
-    UI.mk("UIListLayout", {Padding=UDim.new(0,10), SortOrder=Enum.SortOrder.LayoutOrder}, body)
-
-    local function setCollapsed(v)
-        collapsed = v
-        body.Visible = not v
-        line.Visible = not v
-        arrow.Text   = v and ">" or "v"
-        TweenService:Create(arrow, TweenInfo.new(0.12), {
-            TextColor3 = v and T.Accent or T.Muted,
-        }):Play()
-    end
-    hdr.InputBegan:Connect(function(inp)
-        if inp.UserInputType == Enum.UserInputType.MouseButton1
-        or inp.UserInputType == Enum.UserInputType.Touch then
-            setCollapsed(not collapsed)
-        end
-    end)
-    hdr.MouseEnter:Connect(function() arrow.TextColor3 = T.Text end)
-    hdr.MouseLeave:Connect(function() arrow.TextColor3 = collapsed and T.Accent or T.Muted end)
-
-    return grp, body
-end
-
--- Toggle — card inteiro clicavel
-function UI.makeToggle(parent, labelText, cfgKey, descText, getCFG)
-    local card = UI.mk("Frame", {
-        BackgroundColor3=T.Card, BorderSizePixel=0,
-        Size=UDim2.new(1,0,0,0), AutomaticSize=Enum.AutomaticSize.Y,
-    }, parent)
-    UI.corner(card, 8)
-    UI.padding(card, 11, 11, 14, 14)
-    UI.mk("UIListLayout", {FillDirection=Enum.FillDirection.Vertical, Padding=UDim.new(0,3)}, card)
-
-    local row = UI.mk("Frame", {BackgroundTransparency=1, Size=UDim2.new(1,0,0,22)}, card)
-    UI.mk("TextLabel", {BackgroundTransparency=1, Size=UDim2.new(1,-52,1,0),
-        Font=F.Semi, Text=labelText, TextColor3=T.Text, TextSize=13,
-        TextXAlignment=Enum.TextXAlignment.Left}, row)
-
-    local pill = UI.mk("Frame", {
-        AnchorPoint=Vector2.new(1,0.5), Position=UDim2.new(1,0,0.5,0),
-        Size=UDim2.new(0,42,0,22),
-        BackgroundColor3=getCFG()[cfgKey] and T.TogOn or T.TogOff,
-        BorderSizePixel=0,
-    }, row)
-    UI.corner(pill, 11)
-    local knob = UI.mk("Frame", {
-        Size=UDim2.new(0,16,0,16), AnchorPoint=Vector2.new(0,0.5),
-        Position=getCFG()[cfgKey] and UDim2.new(1,-19,0.5,0) or UDim2.new(0,3,0.5,0),
-        BackgroundColor3=getCFG()[cfgKey] and T.White or T.TextSub,
-        BorderSizePixel=0,
-    }, pill)
-    UI.corner(knob, 8)
-
-    local function refresh()
-        local on = getCFG()[cfgKey] and true or false
-        TweenService:Create(pill, TweenInfo.new(0.13), {BackgroundColor3=on and T.TogOn or T.TogOff}):Play()
-        TweenService:Create(knob, TweenInfo.new(0.13), {
-            Position=on and UDim2.new(1,-19,0.5,0) or UDim2.new(0,3,0.5,0),
-            BackgroundColor3=on and T.White or T.TextSub,
-        }):Play()
-        card.BackgroundColor3 = T.Card
-    end
-    card.InputBegan:Connect(function(inp)
-        if inp.UserInputType == Enum.UserInputType.MouseButton1
-        or inp.UserInputType == Enum.UserInputType.Touch then
-            local cfg = getCFG(); cfg[cfgKey] = not cfg[cfgKey]; refresh()
-        end
-    end)
-    card.MouseEnter:Connect(function() card.BackgroundColor3 = T.CardHov end)
-    card.MouseLeave:Connect(function() card.BackgroundColor3 = T.Card   end)
-    refresh()
-
-    if descText and descText ~= "" then
-        UI.mk("TextLabel", {BackgroundTransparency=1, Size=UDim2.new(1,0,0,14),
-            Font=F.Reg, Text=descText, TextColor3=T.Muted, TextSize=11,
-            TextXAlignment=Enum.TextXAlignment.Left}, card)
-    end
+    local card=UI.mk("Frame",{BackgroundColor3=T.Card,BorderSizePixel=0,
+        Size=UDim2.new(1,0,0,0),AutomaticSize=Enum.AutomaticSize.Y},parent)
+    UI.corner(card,8)
+    UI.stroke(card,T.StrokeL)
     return card
 end
 
--- Slider
-function UI.makeSlider(parent, labelText, cfgKey, minV, maxV, step, decimals, descText, getCFG)
-    local card = UI.makeCard(parent)
-    UI.padding(card, 11, 13, 14, 14)
-    UI.mk("UIListLayout", {FillDirection=Enum.FillDirection.Vertical, Padding=UDim.new(0,7)}, card)
-
-    local topRow = UI.mk("Frame", {BackgroundTransparency=1, Size=UDim2.new(1,0,0,18)}, card)
-    UI.mk("TextLabel", {BackgroundTransparency=1, Size=UDim2.new(0.65,0,1,0),
-        Font=F.Semi, Text=labelText, TextColor3=T.Text, TextSize=13,
-        TextXAlignment=Enum.TextXAlignment.Left}, topRow)
-    local valLbl = UI.mk("TextLabel", {
-        BackgroundTransparency=1,
-        AnchorPoint=Vector2.new(1,0), Position=UDim2.new(1,0,0,0),
-        Size=UDim2.new(0.35,0,1,0),
-        Font=F.Mono, Text="", TextColor3=T.Accent, TextSize=11,
-        TextXAlignment=Enum.TextXAlignment.Right}, topRow)
-
-    local track = UI.mk("Frame", {BackgroundColor3=Color3.fromRGB(36,36,44),
-        BorderSizePixel=0, Size=UDim2.new(1,0,0,4)}, card)
-    UI.corner(track, 2)
-    local fill  = UI.mk("Frame", {Size=UDim2.new(0,0,1,0), BackgroundColor3=T.Accent, BorderSizePixel=0}, track)
-    UI.corner(fill, 2)
-    local thumb = UI.mk("Frame", {Size=UDim2.new(0,12,0,12), AnchorPoint=Vector2.new(0.5,0.5),
-        Position=UDim2.new(0,0,0.5,0), BackgroundColor3=T.Accent, BorderSizePixel=0, ZIndex=2}, track)
-    UI.corner(thumb, 6)
-
-    local function fmt(v)
-        if decimals and decimals > 0 then return string.format("%."..decimals.."f", v) end
-        return tostring(math.floor(v+0.5))
-    end
-    local function setVal(v)
-        v = math.clamp(tonumber(v) or minV, minV, maxV)
-        if step and step > 0 then v = math.clamp(math.floor((v/step)+0.5)*step, minV, maxV) end
-        getCFG()[cfgKey] = v
-        valLbl.Text = fmt(v)
-        local a = (maxV==minV) and 0 or ((v-minV)/(maxV-minV))
-        fill.Size = UDim2.new(a, 0, 1, 0)
-        thumb.Position = UDim2.new(a, 0, 0.5, 0)
-    end
-
-    local dragging = false
-    track.InputBegan:Connect(function(inp)
-        if inp.UserInputType == Enum.UserInputType.MouseButton1
-        or inp.UserInputType == Enum.UserInputType.Touch then
-            dragging = true
-            setVal(minV + (maxV-minV)*math.clamp((inp.Position.X-track.AbsolutePosition.X)/math.max(track.AbsoluteSize.X,1),0,1))
-        end
-    end)
-    track.InputEnded:Connect(function(inp)
-        if inp.UserInputType == Enum.UserInputType.MouseButton1
-        or inp.UserInputType == Enum.UserInputType.Touch then dragging = false end
-    end)
-    UIS.InputChanged:Connect(function(inp)
-        if dragging and (inp.UserInputType == Enum.UserInputType.MouseMovement
-        or inp.UserInputType == Enum.UserInputType.Touch) then
-            setVal(minV + (maxV-minV)*math.clamp((inp.Position.X-track.AbsolutePosition.X)/math.max(track.AbsoluteSize.X,1),0,1))
-        end
-    end)
-
-    if descText and descText ~= "" then
-        UI.mk("TextLabel", {BackgroundTransparency=1, Size=UDim2.new(1,0,0,13),
-            Font=F.Reg, Text=descText, TextColor3=T.TextSub, TextSize=11,
-            TextXAlignment=Enum.TextXAlignment.Left}, card)
-    end
-    setVal(getCFG()[cfgKey] ~= nil and getCFG()[cfgKey] or minV)
-    return card, setVal
+-- As páginas recebem o corpo da seção, para preservar seus campos dinâmicos.
+function UI.makeSection(parent, title)
+    local section=UI.makeCard(parent)
+    UI.mk("UIListLayout",{Padding=UDim.new(0,0),SortOrder=Enum.SortOrder.LayoutOrder},section)
+    local header=UI.mk("Frame",{BackgroundTransparency=1,Size=UDim2.new(1,0,0,34),
+        LayoutOrder=0},section)
+    UI.mk("TextLabel",{BackgroundTransparency=1,Position=UDim2.fromOffset(12,0),
+        Size=UDim2.new(1,-24,1,0),Font=F.Bold,Text=title,TextSize=12,
+        TextColor3=T.Text,TextXAlignment=Enum.TextXAlignment.Left},header)
+    UI.mk("Frame",{BackgroundColor3=T.StrokeL,BorderSizePixel=0,
+        Size=UDim2.new(1,0,0,1),LayoutOrder=1},section)
+    local body=UI.mk("Frame",{BackgroundTransparency=1,Size=UDim2.new(1,0,0,0),
+        AutomaticSize=Enum.AutomaticSize.Y,LayoutOrder=2},section)
+    UI.padding(body,10,10,10,10)
+    UI.mk("UIListLayout",{Padding=UDim.new(0,8),SortOrder=Enum.SortOrder.LayoutOrder},body)
+    return section,body
 end
 
--- Botao simples
-function UI.makeButton(parent, text, color, cb)
-    local bg = color or Color3.fromRGB(28,28,36)
-    local b = UI.mk("TextButton", {
-        Size=UDim2.new(1,0,0,32), BackgroundColor3=bg,
-        Text=text, TextColor3=T.Text, Font=F.Semi, TextSize=12,
-        AutoButtonColor=false,
-    }, parent)
-    UI.corner(b, 7)
-    UI.mk("UIStroke", {Color=T.StrokeL, Transparency=0, Thickness=1}, b)
-    b.MouseEnter:Connect(function()
-        b.BackgroundColor3 = Color3.new(math.min(1,bg.R+0.08),math.min(1,bg.G+0.08),math.min(1,bg.B+0.08))
+function UI.makeToggle(parent, label, key, description, getCFG)
+    local height=description and description~="" and 44 or 32
+    local row=UI.mk("Frame",{BackgroundTransparency=1,Size=UDim2.new(1,0,0,height)},parent)
+    UI.mk("TextLabel",{BackgroundTransparency=1,Size=UDim2.new(1,-48,0,32),
+        Font=F.Reg,Text=label,TextColor3=T.Text,TextSize=13,
+        TextXAlignment=Enum.TextXAlignment.Left},row)
+    if height>32 then
+        UI.mk("TextLabel",{BackgroundTransparency=1,Position=UDim2.fromOffset(0,29),
+            Size=UDim2.new(1,0,0,14),Font=F.Reg,Text=description,
+            TextColor3=T.TextSub,TextSize=10,
+            TextTruncate=Enum.TextTruncate.AtEnd,
+            TextXAlignment=Enum.TextXAlignment.Left},row)
+    end
+    local box=UI.mk("TextButton",{AnchorPoint=Vector2.new(1,0),
+        Position=UDim2.new(1,0,0,6),Size=UDim2.fromOffset(38,20),
+        BackgroundColor3=T.TogOff,BorderSizePixel=0,AutoButtonColor=false,Text=""},row)
+    UI.corner(box,10)
+    local knob=UI.mk("Frame",{Size=UDim2.fromOffset(16,16),
+        BackgroundColor3=T.White,BorderSizePixel=0},box)
+    UI.corner(knob,8)
+    local function refresh()
+        local enabled=getCFG()[key] and true or false
+        tween(box,{BackgroundColor3=enabled and T.TogOn or T.TogOff})
+        tween(knob,{Position=enabled and UDim2.new(1,-18,0,2) or UDim2.fromOffset(2,2)})
+    end
+    box.MouseButton1Click:Connect(function()
+        getCFG()[key]=not getCFG()[key]
+        refresh()
     end)
-    b.MouseLeave:Connect(function() b.BackgroundColor3 = bg end)
-    b.MouseButton1Click:Connect(function() pcall(cb) end)
-    return b
+    refresh()
+    return row
 end
 
--- Label de status
-function UI.makeLabel(parent, txt, color)
-    return UI.mk("TextLabel", {
-        BackgroundTransparency=1, Size=UDim2.new(1,0,0,16),
-        Font=F.Reg, Text=txt or "", TextColor3=color or T.TextSub,
-        TextSize=12, TextXAlignment=Enum.TextXAlignment.Left, TextWrapped=true,
-    }, parent)
+function UI.makeSlider(parent,label,key,minV,maxV,step,decimals,description,getCFG)
+    local hasDescription=description and description~=""
+    local row=UI.mk("Frame",{BackgroundTransparency=1,
+        Size=UDim2.new(1,0,0,hasDescription and 60 or 44)},parent)
+    UI.mk("TextLabel",{BackgroundTransparency=1,Size=UDim2.new(1,-88,0,20),
+        Font=F.Reg,Text=label,TextColor3=T.Text,TextSize=13,
+        TextXAlignment=Enum.TextXAlignment.Left},row)
+    local valueLabel=UI.mk("TextLabel",{BackgroundTransparency=1,
+        AnchorPoint=Vector2.new(1,0),Position=UDim2.new(1,0,0,0),
+        Size=UDim2.fromOffset(84,20),Font=F.Mono,Text="",
+        TextColor3=T.TextSub,TextSize=12,
+        TextXAlignment=Enum.TextXAlignment.Right},row)
+    local track=UI.mk("Frame",{Position=UDim2.fromOffset(0,28),
+        Size=UDim2.new(1,0,0,6),BackgroundColor3=T.TogOff,BorderSizePixel=0},row)
+    UI.corner(track,3)
+    local fill=UI.mk("Frame",{Size=UDim2.fromScale(0,1),
+        BackgroundColor3=T.Accent,BorderSizePixel=0},track)
+    UI.corner(fill,3)
+    local hit=UI.mk("TextButton",{Position=UDim2.fromOffset(0,-6),
+        Size=UDim2.new(1,0,1,12),BackgroundTransparency=1,Text=""},track)
+    if hasDescription then
+        UI.mk("TextLabel",{BackgroundTransparency=1,Position=UDim2.fromOffset(0,42),
+            Size=UDim2.new(1,0,0,14),Font=F.Reg,Text=description,
+            TextColor3=T.TextSub,TextSize=10,TextTruncate=Enum.TextTruncate.AtEnd,
+            TextXAlignment=Enum.TextXAlignment.Left},row)
+    end
+    local function set(value)
+        value=math.clamp(tonumber(value) or minV,minV,maxV)
+        if step and step>0 then
+            value=math.clamp(math.floor((value-minV)/step+0.5)*step+minV,minV,maxV)
+        end
+        getCFG()[key]=value
+        valueLabel.Text=decimals and decimals>0
+            and string.format("%."..decimals.."f",value) or tostring(math.floor(value+0.5))
+        fill.Size=UDim2.new(maxV==minV and 0 or (value-minV)/(maxV-minV),0,1,0)
+    end
+    local dragging=false
+    local function fromInput(input)
+        set(minV+(maxV-minV)*math.clamp((input.Position.X-track.AbsolutePosition.X)/
+            math.max(track.AbsoluteSize.X,1),0,1))
+    end
+    hit.InputBegan:Connect(function(input)
+        if input.UserInputType==Enum.UserInputType.MouseButton1 or
+            input.UserInputType==Enum.UserInputType.Touch then
+            dragging=true
+            fromInput(input)
+            input.Changed:Connect(function()
+                if input.UserInputState==Enum.UserInputState.End then dragging=false end
+            end)
+        end
+    end)
+    Input.InputChanged:Connect(function(input)
+        if dragging and row.Parent and (input.UserInputType==Enum.UserInputType.MouseMovement
+            or input.UserInputType==Enum.UserInputType.Touch) then fromInput(input) end
+    end)
+    set(getCFG()[key]~=nil and getCFG()[key] or minV)
+    return row,set
+end
+
+function UI.makeButton(parent,text,color,callback)
+    local base=color or T.Card
+    local button=UI.mk("TextButton",{Size=UDim2.new(1,0,0,34),
+        BackgroundColor3=base,BorderSizePixel=0,AutoButtonColor=false,
+        Font=F.Med,Text=text,TextColor3=T.Text,TextSize=13},parent)
+    UI.corner(button,6)
+    UI.stroke(button,T.StrokeL)
+    button.MouseEnter:Connect(function() tween(button,{BackgroundColor3=T.CardHov}) end)
+    button.MouseLeave:Connect(function() tween(button,{BackgroundColor3=base}) end)
+    button.MouseButton1Click:Connect(function()
+        local ok,err=pcall(callback)
+        if not ok then warn("[Lunar Farm] Button error: "..tostring(err)) end
+    end)
+    return button
+end
+
+function UI.makeLabel(parent,text,color)
+    return UI.mk("TextLabel",{BackgroundTransparency=1,
+        Size=UDim2.new(1,0,0,20),Font=F.Reg,Text=text or "",
+        TextColor3=color or T.TextSub,TextSize=13,
+        TextXAlignment=Enum.TextXAlignment.Left,TextWrapped=true},parent)
 end
 
 return UI
