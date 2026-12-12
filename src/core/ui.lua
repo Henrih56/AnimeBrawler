@@ -221,6 +221,8 @@ function UI.makeSection(parent, title)
     local titleLower=title:lower()
     local iconName = titleLower:find("interface") and "settings"
         or titleLower:find("action") and "bolt"
+        or titleLower:find("travel") and "travel"
+        or titleLower:find("passive") and "passive"
         or titleLower:find("star") and "stars"
         or titleLower:find("trial") and "trial"
         or titleLower:find("raid") and "raid"
@@ -265,8 +267,11 @@ function UI.makeToggle(parent, label, key, description, getCFG)
         BackgroundColor3=T.White,BorderSizePixel=0},box)
     UI.corner(knob,8)
     local glow=UI.stroke(box,T.Accent,1,2)
+    local shown
     local function refresh()
         local enabled=getCFG()[key] and true or false
+        if shown == enabled then return end
+        shown = enabled
         tween(box,{BackgroundColor3=enabled and T.TogOn or T.TogOff})
         tween(knob,{Position=enabled and UDim2.new(1,-18,0,2) or UDim2.fromOffset(2,2)})
         tween(glow,{Color=T.Accent,Transparency=enabled and 0.6 or 1})
@@ -276,7 +281,7 @@ function UI.makeToggle(parent, label, key, description, getCFG)
         refresh()
     end)
     refresh()
-    return row
+    return row,refresh
 end
 
 function UI.makeSlider(parent,label,key,minV,maxV,step,decimals,description,getCFG,onChange)

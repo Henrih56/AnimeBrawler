@@ -289,12 +289,15 @@ local function init(ctx, farm, stars, clicker, trial, UI, state)
         return page
     end
 
+    makeSideGroup("Navigation")
+    local travelPage  = makeSideItem("travel", "Travel")
     makeSideGroup("Farm")
     local farmPage    = makeSideItem("farm", "Auto Farm")
     local targetsPage = makeSideItem("targets", "Targets")
     makeSideGroup("Automation")
     local starsPage   = makeSideItem("stars", "Auto Stars")
     local trialPage   = makeSideItem("trial", "Auto Trial")
+    local passivePage = makeSideItem("passive", "Auto Passive")
     makeSideGroup("Events")
     local raidPage    = makeSideItem("raid", "Auto Raid")
     local riftPage    = makeSideItem("rift", "Auto Rift")
@@ -399,10 +402,12 @@ local function init(ctx, farm, stars, clicker, trial, UI, state)
         end
     end
 
+    loadPage("pages/travel_page.lua",  travelPage)
     loadPage("pages/farm_page.lua",    farmPage)
     loadPage("pages/targets_page.lua", targetsPage)
     loadPage("pages/stars_page.lua",   starsPage)
     loadPage("pages/trial_page.lua",   trialPage)
+    loadPage("pages/passive_page.lua", passivePage)
     loadPage("pages/raid_page.lua",    raidPage)
     loadPage("pages/rift_page.lua",    riftPage)
     loadPage("pages/castle_page.lua",  castlePage)
@@ -657,6 +662,7 @@ local function init(ctx, farm, stars, clicker, trial, UI, state)
     if ctx.rift   then loopWhile(function() ctx.rift.step()   end, 0.1) end
     if ctx.castle then loopWhile(function() ctx.castle.step() end, 0.1) end
     if ctx.quest  then loopWhile(function() ctx.quest.step()  end, 0.1) end
+    if ctx.passive then loopWhile(function() ctx.passive.step() end, 0.3) end
 
     -- Camera lock
     RunService.RenderStepped:Connect(function()

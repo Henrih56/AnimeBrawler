@@ -74,6 +74,7 @@ local riftInit     = load("modules/rift.lua")
 local castleInit   = load("modules/castle.lua")
 local questInit    = load("modules/quest.lua")
 local snapshotInit = load("modules/snapshot.lua")
+local passiveInit  = load("modules/passive.lua")
 
 if type(farmInit) ~= "function" or type(starsInit) ~= "function"
     or type(clickInit) ~= "function" or type(trialInit) ~= "function" then
@@ -94,6 +95,7 @@ ctx.raid   = type(raidInit) == "function" and raidInit(ctx)
 ctx.rift   = type(riftInit) == "function" and riftInit(ctx)
 ctx.castle = type(castleInit) == "function" and castleInit(ctx)
 ctx.quest  = type(questInit) == "function" and questInit(ctx)
+ctx.passive = type(passiveInit) == "function" and passiveInit(ctx)
 
 -- Setup snapshot listener
 if snapshot then

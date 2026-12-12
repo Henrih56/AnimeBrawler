@@ -36,6 +36,12 @@ def("UIKeybind",           "RightShift")
 def("UIScale",             100)
 def("UISidebarCollapsed",  false)
 
+-- Auto Passive (identidade do brawler e passivas-alvo são escolhidas pelo jogador)
+def("AutoPassiveEnabled",  false)
+def("AutoPassiveUID",      "")
+def("AutoPassiveCurrency", "Shards")
+def("AutoPassiveTargets",  {})
+
 if type(readfile) == "function" then
     local ok, text = pcall(readfile,UI_SETTINGS_FILE)
     if ok and type(text) == "string" then

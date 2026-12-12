@@ -145,6 +145,7 @@ local function init(page, ctx, farm, stars, clicker, trial, UI, state)
         cfg.AutoRaidEnabled=false; cfg.AutoRiftEnabled=false
         cfg.AutoCastleEnabled=false; cfg.AutoQuestEnabled=false
         cfg.FighterModeEnabled=false; cfg.AutoFeedEnabled=false
+        cfg.AutoPassiveEnabled=false
         cfg.AutoClickerEnabled=false; cfg.RapidFireEnabled=false
         state.RUNNING = false
         trial.stop()

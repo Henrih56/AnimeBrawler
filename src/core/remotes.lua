@@ -18,6 +18,7 @@ local R = {
     RiftAction               = nil,
     RiftResult               = nil,
     CastleAction             = nil,
+    PassiveReroll            = nil,
 }
 
 local function find(parent, name, class)
@@ -37,7 +38,8 @@ end
 function R.resolve()
     -- Nao re-resolve se ja tiver tudo
     if R.Action and R.TrialAction and R.GetSnapshot and R.CheckFreeAutoClickerGroup
-        and R.StarRequest and R.RaidAction and R.RiftAction and R.CastleAction then return end
+        and R.StarRequest and R.RaidAction and R.RiftAction and R.CastleAction
+        and R.PassiveReroll then return end
 
     -- Localiza GameRemotes
     R.GameRemotes = RS:FindFirstChild("GameRemotes")
@@ -62,6 +64,7 @@ function R.resolve()
     R.RiftAction                = find(gr,"RiftAction","RemoteEvent")                 or R.RiftAction
     R.RiftResult                = find(gr,"RiftResult","RemoteEvent")                 or R.RiftResult
     R.CastleAction              = find(gr,"CastleAction","RemoteEvent")               or R.CastleAction
+    R.PassiveReroll             = find(gr,"PassiveReroll","RemoteFunction")            or R.PassiveReroll
 
     -- Fallback: busca em toda a RS
     if not R.Action        then R.Action        = findInRS("Action",    "RemoteEvent")   end
@@ -71,6 +74,7 @@ function R.resolve()
     if not R.CheckFreeAutoClickerGroup then
         R.CheckFreeAutoClickerGroup = findInRS("CheckFreeAutoClickerGroup","RemoteFunction")
     end
+    if not R.PassiveReroll then R.PassiveReroll = findInRS("PassiveReroll","RemoteFunction") end
 end
 
 function R.fire(remote, ...)
