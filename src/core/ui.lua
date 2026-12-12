@@ -21,6 +21,68 @@ UI.F = {Title=Enum.Font.GothamBold, Bold=Enum.Font.GothamBold,
     Reg=Enum.Font.Gotham, Mono=Enum.Font.Code}
 local T, F = UI.T, UI.F
 
+local themes = {
+    Dark = {{18,18,20},{24,24,27},{30,30,34},{48,48,54},{40,40,45},{235,235,238},{140,140,148},{88,101,242},{66,76,170},{72,182,120},{220,90,90}},
+    Midnight = {{8,8,14},{14,14,22},{20,20,32},{38,38,58},{30,30,46},{220,220,255},{120,120,170},{140,80,255},{90,50,180},{72,182,120},{220,90,90}},
+    Mint = {{14,20,18},{20,28,25},{26,36,32},{40,60,52},{32,48,42},{220,245,235},{120,170,148},{50,220,140},{30,140,90},{50,220,140},{220,90,90}},
+    Rose = {{20,14,16},{28,20,22},{36,26,28},{60,38,44},{48,30,36},{245,220,228},{180,130,145},{240,80,120},{160,50,80},{72,182,120},{240,80,80}},
+    Ocean = {{10,16,24},{14,22,34},{18,28,44},{30,50,72},{24,40,58},{210,230,255},{110,150,200},{40,160,255},{20,100,180},{72,182,120},{220,90,90}},
+    Light = {{242,242,246},{255,255,255},{232,232,238},{200,200,210},{215,215,224},{20,20,28},{100,100,120},{88,101,242},{180,185,255},{40,160,90},{210,60,60}},
+}
+local themeNames = {"Dark","Midnight","Mint","Rose","Ocean","Light"}
+local paletteKeys = {"Bg","Sidebar","Card","Stroke","StrokeL","Text","TextSub","Accent","AccentD","Good","Bad"}
+local aliases = {"Panel","CardHov","Muted","AccentB","Blue","TogOn","TogOff","White"}
+local currentTheme = "Dark"
+
+function UI.getThemes()
+    return themeNames
+end
+
+function UI.getTheme()
+    return currentTheme
+end
+
+function UI.setTheme(name, gui)
+    local values = themes[name]
+    if not values then return false end
+    local previous = {}
+    for key, color in pairs(T) do previous[key] = color end
+    for index, key in ipairs(paletteKeys) do
+        local rgb = values[index]
+        T[key] = Color3.fromRGB(rgb[1],rgb[2],rgb[3])
+    end
+    T.Panel = T.Bg
+    T.CardHov = name == "Light" and Color3.fromRGB(220,220,230)
+        or T.Card:Lerp(T.Text,0.08)
+    T.Muted = T.TextSub
+    T.AccentB = T.Accent
+    T.Blue = T.Accent
+    T.TogOn = T.Accent
+    T.TogOff = name == "Light" and T.StrokeL or T.CardHov
+    T.White = Color3.new(1,1,1)
+    currentTheme = name
+    if not gui then return true end
+    local colorMap = {}
+    for _,key in ipairs(paletteKeys) do colorMap[previous[key]] = T[key] end
+    for _, alias in ipairs(aliases) do
+        if not colorMap[previous[alias]] then colorMap[previous[alias]] = T[alias] end
+    end
+    -- Uma troca de tema também atualiza as páginas já renderizadas.
+    local function recolor(object)
+        local properties = {"BackgroundColor3","TextColor3","ImageColor3"}
+        if object:IsA("UIStroke") then properties = {"Color"} end
+        for _, property in ipairs(properties) do
+            local ok, color = pcall(function() return object[property] end)
+            if ok and colorMap[color] then
+                pcall(function() object[property] = colorMap[color] end)
+            end
+        end
+    end
+    recolor(gui)
+    for _, object in ipairs(gui:GetDescendants()) do recolor(object) end
+    return true
+end
+
 function UI.mk(class, props, parent)
     local obj = Instance.new(class)
     for key, value in pairs(props or {}) do obj[key] = value end

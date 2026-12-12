@@ -98,7 +98,7 @@ local function init(ctx, farm, stars, clicker, trial, UI, state)
 
     -- Sidebar
     mk("Frame",{BackgroundColor3=T.Sidebar,BorderSizePixel=0,
-        Size=UDim2.new(0,SIDE_W,1,0),ZIndex=0},body)
+        Size=UDim2.new(0,SIDE_W,1,-8),ZIndex=0},body)
     local sidebar = mk("ScrollingFrame",{
         BackgroundTransparency=1,BorderSizePixel=0,
         Position=UDim2.new(0,10,0,10),Size=UDim2.new(0,SIDE_W-20,1,-74),
@@ -109,7 +109,7 @@ local function init(ctx, farm, stars, clicker, trial, UI, state)
     mk("UIListLayout",{Padding=UDim.new(0,6),SortOrder=Enum.SortOrder.LayoutOrder},sidebar)
 
     local profile = mk("Frame",{Name="ProfileCard",AnchorPoint=Vector2.new(0,1),
-        Position=UDim2.new(0,0,1,0),Size=UDim2.new(0,SIDE_W,0,64),
+        Position=UDim2.new(0,0,1,-8),Size=UDim2.new(0,SIDE_W,0,64),
         BackgroundColor3=T.Sidebar,BorderSizePixel=0},body)
     mk("Frame",{Size=UDim2.new(1,0,0,1),BackgroundColor3=T.Stroke,BorderSizePixel=0},profile)
     local avatar = mk("ImageLabel",{Position=UDim2.new(0,10,0.5,-18),Size=UDim2.new(0,36,0,36),
@@ -136,9 +136,9 @@ local function init(ctx, farm, stars, clicker, trial, UI, state)
 
     -- Content
     mk("Frame",{BackgroundColor3=T.Stroke,BorderSizePixel=0,
-        Position=UDim2.new(0,SIDE_W,0,0),Size=UDim2.new(0,1,1,0)},body)
+        Position=UDim2.new(0,SIDE_W,0,0),Size=UDim2.new(0,1,1,-8)},body)
     local content = mk("Frame",{BackgroundColor3=T.Panel,BorderSizePixel=0,
-        Position=UDim2.new(0,SIDE_W+1,0,0),Size=UDim2.new(1,-(SIDE_W+1),1,0),
+        Position=UDim2.new(0,SIDE_W+1,0,0),Size=UDim2.new(1,-(SIDE_W+1),1,-8),
         ClipsDescendants=true},body)
     local pages = mk("Frame",{BackgroundTransparency=1,Size=UDim2.new(1,0,1,0)},content)
 
@@ -229,6 +229,27 @@ local function init(ctx, farm, stars, clicker, trial, UI, state)
     makeSideGroup("System")
     local miscPage    = makeSideItem(nil,"Settings")
 
+    local toggleKey = Enum.KeyCode.RightShift
+    local bindingKey = false
+    local function validKey(name)
+        if type(name) ~= "string" then return nil end
+        local ok, key = pcall(function() return Enum.KeyCode[name] end)
+        if ok and key and key ~= Enum.KeyCode.Unknown then return key end
+        return nil
+    end
+    toggleKey = validKey(getCFG().UIKeybind) or toggleKey
+    state.getUIKeybind = function() return toggleKey end
+    state.beginUIKeybind = function(callback) bindingKey = callback end
+    state.setUITheme = function(name)
+        if UI.setTheme(name,gui) then
+            getCFG().UITheme = name
+            return true
+        end
+        return false
+    end
+    local savedTheme = getCFG().UITheme
+    if savedTheme and savedTheme ~= UI.getTheme() then state.setUITheme(savedTheme) end
+
     -- ── Carrega paginas ──────────────────────────────────────────────
     local BASE = ctx.BASE or ""
     local function loadPage(path, page, ...)
@@ -275,8 +296,22 @@ local function init(ctx, farm, stars, clicker, trial, UI, state)
     end)
     miniBtn.MouseButton1Click:Connect(function() setMin(not minimized) end)
     UIS.InputBegan:Connect(function(inp,gp)
-        if gp then return end
-        if inp.KeyCode == Enum.KeyCode.RightShift then main.Visible = not main.Visible end
+        if not gui.Parent then return end
+        if bindingKey then
+            if inp.UserInputType == Enum.UserInputType.Keyboard then
+                local callback = bindingKey
+                bindingKey = false
+                if inp.KeyCode ~= Enum.KeyCode.Unknown and inp.KeyCode ~= Enum.KeyCode.Escape then
+                    toggleKey = inp.KeyCode
+                    getCFG().UIKeybind = toggleKey.Name
+                    callback(toggleKey)
+                else
+                    callback(nil)
+                end
+            end
+            return
+        end
+        if not gp and inp.KeyCode == toggleKey then main.Visible = not main.Visible end
     end)
 
     -- ── Loops principais ─────────────────────────────────────────────

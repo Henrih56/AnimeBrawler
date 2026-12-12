@@ -28,6 +28,8 @@ def("MaxDist",             1200)
 def("SelectedMobs",        {})
 def("AutoFarmWorld",       1)
 def("UIOpen",              true)
+def("UITheme",             "Dark")
+def("UIKeybind",           "RightShift")
 
 -- Fighter Mode
 def("FighterModeEnabled",    false)
