@@ -291,7 +291,48 @@ local function init(ctx, farm, stars, clicker, trial, UI, state)
         end)
     end
 
-    loopWhile(function() R.resolve(); farm.step() end, 0.05)
+    local returnStartedAt = nil
+    local lastReturnRequest = -math.huge
+    local function returnFromTrial()
+        if not state.postTrialReturnPending then
+            returnStartedAt = nil
+            return false
+        end
+        local cfg = getCFG()
+        local world
+        if cfg.Enabled and cfg.AutoFarmReturnAfterTrial then
+            world = tonumber(cfg.AutoFarmWorld)
+        elseif cfg.AutoStarsEnabled and cfg.AutoStarsReturnAfterTrial then
+            local star = stars.getSelectedStar()
+            world = star and star[1]
+        end
+        if not world or world % 1 ~= 0 or world < 1 or world > 8 then
+            state.postTrialReturnPending = false
+            return false
+        end
+        local n = now()
+        returnStartedAt = returnStartedAt or n
+        if tonumber(LP:GetAttribute("VisibleIslandWorld")) == world then
+            state.postTrialReturnPending = false
+            return false
+        end
+        if n - returnStartedAt > 20 then
+            state.postTrialReturnPending = false
+            warn("[Lunar Farm] Travel to world " .. world .. " was not confirmed")
+            return false
+        end
+        if R.Action and n - lastReturnRequest >= 2 then
+            lastReturnRequest = n
+            local ok, err = pcall(function() R.Action:FireServer("Travel", world) end)
+            if not ok then warn("[Lunar Farm] World travel failed: " .. tostring(err)) end
+        end
+        return true
+    end
+
+    loopWhile(function()
+        R.resolve()
+        if not returnFromTrial() then farm.step() end
+    end, 0.05)
 
     loopWhile(function()
         local cfg = getCFG()
@@ -303,7 +344,9 @@ local function init(ctx, farm, stars, clicker, trial, UI, state)
         if not clicker.rapidStep() then task.wait(0.05) end
     end, 0.001)
 
-    loopWhile(function() stars.step()  end, 0.1)
+    loopWhile(function()
+        if not state.postTrialReturnPending then stars.step() end
+    end, 0.1)
     loopWhile(function() trial.step()  end, 0.1)
 
     -- Raid, Rift, Castle, Quest carregados se existirem no ctx

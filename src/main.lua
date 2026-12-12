@@ -47,6 +47,7 @@ local state = {
     cachedSnapshot= nil,
     starOpenCount = 0,
     lastOpenedStar= "-",
+    postTrialReturnPending = false,
 }
 
 -- Contexto passado para cada modulo

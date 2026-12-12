@@ -26,6 +26,8 @@ def("AttackDelay",         0.12)
 def("TPDelay",             0.08)
 def("MaxDist",             1200)
 def("SelectedMobs",        {})
+def("AutoFarmWorld",       1)
+def("AutoFarmReturnAfterTrial", false)
 def("UIOpen",              true)
 
 -- Fighter Mode
@@ -44,6 +46,7 @@ def("RapidFireDelay",     0.01)
 def("AutoStarsEnabled", false)
 def("AutoStarsMode",    "Best Unlocked")
 def("AutoStarsDelay",   1.2)
+def("AutoStarsReturnAfterTrial", false)
 
 -- Auto Feed
 def("AutoFeedEnabled",     false)

@@ -22,18 +22,37 @@ local function init(ctx)
     local lastRoomEntry = -math.huge
     local lobbyId = nil
     local lobbyObservedAt = nil
-    local continuedRoom = nil
     local lastContinueAttempt = -math.huge
+    local lastButtonApproach = -math.huge
+    local wasInActiveTrial = false
+    local trialAbsentSince = nil
 
     local function getContinuePrompt(trialId, roomNumber)
         local runtime = WS:FindFirstChild("TrialRuntime")
         local trial = runtime and runtime:FindFirstChild(tostring(trialId))
-        local room = trial and trial:FindFirstChild("Room" .. tostring(roomNumber))
-        local geometry = room and room:FindFirstChild("CriticalGeometry")
+        for _, index in ipairs({roomNumber + 1, roomNumber}) do
+            local room = trial and trial:FindFirstChild("Room" .. tostring(index))
+            local geometry = room and room:FindFirstChild("CriticalGeometry")
+            local button = geometry and geometry:FindFirstChild("TrialButton")
+            local prompt = button and button:FindFirstChildWhichIsA("ProximityPrompt")
+            if prompt and prompt.Enabled and prompt.ActionText == "Continue" then
+                return prompt
+            end
+        end
+        return nil
+    end
+
+    local function getOpenNextButton(trialId, roomNumber)
+        local runtime = WS:FindFirstChild("TrialRuntime")
+        local trial = runtime and runtime:FindFirstChild(tostring(trialId))
+        local nextRoom = trial and trial:FindFirstChild("Room" .. tostring(roomNumber + 1))
+        local geometry = nextRoom and nextRoom:FindFirstChild("CriticalGeometry")
         local button = geometry and geometry:FindFirstChild("TrialButton")
-        local prompt = button and button:FindFirstChildWhichIsA("ProximityPrompt")
-        if prompt and prompt.Enabled and prompt.ActionText == "Continue" then
-            return prompt
+        local gate = geometry and geometry:FindFirstChild("RearGate")
+        local closed = gate and gate:GetAttribute("TrialGateClosed")
+        if button and button:IsA("BasePart") and gate and gate:IsA("BasePart")
+            and typeof(closed) == "CFrame" and (gate.Position - closed.Position).Magnitude > 4 then
+            return button
         end
         return nil
     end
@@ -118,6 +137,21 @@ local function init(ctx)
 
         local activeId = LP:GetAttribute("ActiveTrialId")
         local inLobby  = LP:GetAttribute("InTrialLobby") == true
+        if activeId then
+            wasInActiveTrial = true
+            trialAbsentSince = nil
+        elseif wasInActiveTrial then
+            if inLobby then
+                trialAbsentSince = nil
+            else
+                trialAbsentSince = trialAbsentSince or now()
+                if now() - trialAbsentSince >= 2 then
+                    wasInActiveTrial = false
+                    trialAbsentSince = nil
+                    state.postTrialReturnPending = true
+                end
+            end
+        end
 
         local room = tonumber(LP:GetAttribute("TrialRoom")) or 0
         if activeId and room > 0 then
@@ -126,11 +160,10 @@ local function init(ctx)
             if clearedRoom ~= room then
                 clearedRoom = room
                 combatTarget = nil
-                continuedRoom = nil
             end
 
             local prompt = fullAuto and getContinuePrompt(activeId, room) or nil
-            if prompt and continuedRoom ~= room and now() - lastContinueAttempt >= 2 then
+            if prompt and now() - lastContinueAttempt >= 2 then
                 lastContinueAttempt = now()
                 local hrp = G.getHRP()
                 local part = prompt.Parent
@@ -144,11 +177,10 @@ local function init(ctx)
                     end
                     if prompt.Enabled and LP:GetAttribute("ActiveTrialId") == activeId
                         and tonumber(LP:GetAttribute("TrialRoom")) == room
+                        and hrp.Parent and (hrp.Position - part.Position).Magnitude <= prompt.MaxActivationDistance
                         and type(fireproximityprompt) == "function" then
                         local ok, err = pcall(fireproximityprompt, prompt)
-                        if ok then
-                            continuedRoom = room
-                        else
+                        if not ok then
                             warn("[Lunar Farm] Trial continue prompt failed: " .. tostring(err))
                         end
                     end
@@ -197,6 +229,15 @@ local function init(ctx)
                 end
             else
                 combatTarget = nil
+                if fullAuto and not prompt and hrp and now() - lastButtonApproach >= 2 then
+                    local button = getOpenNextButton(activeId, room)
+                    if button and (hrp.Position - button.Position).Magnitude > 9 then
+                        lastButtonApproach = now()
+                        pcall(function()
+                            hrp.CFrame = CFrame.new(button.Position + Vector3.new(0,3,0))
+                        end)
+                    end
+                end
                 -- An empty client-side list does not prove the room is clear:
                 -- NPCs can stream out or spawn later. Never advance from this observation.
             end

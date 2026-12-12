@@ -12,6 +12,8 @@ local function init(page, ctx, farm, starsModule, clicker, trial, UI, state)
     local _, mainBody = UI.makeSection(page, "Auto Stars", "rbxassetid://6031068426")
     UI.makeToggle(mainBody, "Enabled",   "AutoStarsEnabled", "Automatically opens stars", getCFG)
     UI.makeSlider(mainBody, "Delay (s)", "AutoStarsDelay",   0.3, 10, 0.1, 1, "", getCFG)
+    UI.makeToggle(mainBody, "Return After Trial", "AutoStarsReturnAfterTrial",
+        "Travel to the selected star's world", getCFG)
 
     local statusLbl = UI.makeLabel(mainBody, "Status: OFF", T.Muted)
     statusLbl.Font = F.Bold; statusLbl.TextSize = 13

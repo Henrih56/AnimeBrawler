@@ -17,6 +17,8 @@ local function init(page, ctx, farm, stars, clicker, trial, UI, state)
     tog(g, "Auto Equip Best", "AutoEquipBest",  "Equips your strongest fighters")
     tog(g, "Use DPC",         "UseDPC",         "Sends DPC alongside each attack")
     tog(g, "Lock Camera",     "LockCamera",     "")
+    tog(g, "Return After Trial", "AutoFarmReturnAfterTrial", "Travel back to the selected farm world")
+    sli(g, "Farm World (1-8)", "AutoFarmWorld", 1, 8, 1, 0, "World to return to after Trial")
 
     -- Auto Clicker & Rapid Click
     local _, cl = sec("Auto Clicker & Rapid Click", "rbxassetid://6031225819")
