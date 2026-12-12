@@ -34,6 +34,13 @@ local themeNames = {"Dark","Midnight","Mint","Rose","Ocean","Light"}
 local paletteKeys = {"Bg","Sidebar","Card","Stroke","StrokeL","Text","TextSub","Accent","AccentD","Good","Bad"}
 local aliases = {"Panel","CardHov","Muted","AccentB","Blue","TogOn","TogOff","White"}
 local currentTheme = "Dark"
+local currentAccent = "Default"
+local accentNames = {"Default","Red","Green","Violet","Cyan","Orange"}
+local accentColors = {
+    Red=Color3.fromRGB(239,68,68), Green=Color3.fromRGB(34,197,94),
+    Violet=Color3.fromRGB(168,85,247), Cyan=Color3.fromRGB(6,182,212),
+    Orange=Color3.fromRGB(245,158,11),
+}
 local objectRoles = setmetatable({}, {__mode="k"})
 local activeTweens = setmetatable({}, {__mode="k"})
 
@@ -65,6 +72,26 @@ function UI.getTheme()
     return currentTheme
 end
 
+function UI.getAccents()
+    return accentNames
+end
+
+function UI.getAccent()
+    return currentAccent
+end
+
+function UI.getAccentColor(name)
+    if name ~= "Default" then return accentColors[name] end
+    local rgb = themes[currentTheme][8]
+    return Color3.fromRGB(rgb[1],rgb[2],rgb[3])
+end
+
+function UI.setAccent(name, gui)
+    if name ~= "Default" and not accentColors[name] then return false end
+    currentAccent = name
+    return UI.setTheme(currentTheme,gui)
+end
+
 function UI.setTheme(name, gui)
     local values = themes[name]
     if not values then return false end
@@ -73,6 +100,10 @@ function UI.setTheme(name, gui)
     for index, key in ipairs(paletteKeys) do
         local rgb = values[index]
         T[key] = Color3.fromRGB(rgb[1],rgb[2],rgb[3])
+    end
+    if currentAccent ~= "Default" then
+        T.Accent = accentColors[currentAccent]
+        T.AccentD = T.Accent:Lerp(T.Bg,0.3)
     end
     T.Panel = T.Sidebar
     T.CardHov = name == "Light" and Color3.fromRGB(220,220,230)
@@ -162,6 +193,15 @@ function UI.setDisabled(button, disabled)
         TextTransparency=disabled and 0.5 or 0})
     local border = button:FindFirstChildOfClass("UIStroke")
     if border then tween(border,{Transparency=disabled and 0.8 or 0}) end
+    for _,child in ipairs(button:GetChildren()) do
+        if child:IsA("TextLabel") then
+            tween(child,{TextTransparency=disabled and 0.5 or 0})
+        elseif child:IsA("Frame") and child.Name:sub(1,5)=="Icon_" then
+            for _,part in ipairs(child:GetChildren()) do
+                tween(part,{BackgroundTransparency=disabled and 0.5 or 0})
+            end
+        end
+    end
 end
 
 function UI.makeCard(parent)
@@ -178,8 +218,22 @@ function UI.makeSection(parent, title)
     UI.mk("UIListLayout",{Padding=UDim.new(0,0),SortOrder=Enum.SortOrder.LayoutOrder},section)
     local header=UI.mk("Frame",{BackgroundTransparency=1,Size=UDim2.new(1,0,0,34),
         LayoutOrder=0},section)
-    UI.mk("TextLabel",{BackgroundTransparency=1,Position=UDim2.fromOffset(12,0),
-        Size=UDim2.new(1,-24,1,0),Font=F.Bold,Text=title,TextSize=12,
+    local titleLower=title:lower()
+    local iconName = titleLower:find("interface") and "settings"
+        or titleLower:find("action") and "bolt"
+        or titleLower:find("star") and "stars"
+        or titleLower:find("trial") and "trial"
+        or titleLower:find("raid") and "raid"
+        or titleLower:find("rift") and "rift"
+        or titleLower:find("castle") and "castle"
+        or titleLower:find("quest") and "quest"
+        or titleLower:find("target") and "targets" or "farm"
+    if UI.Icons then
+        local icon=UI.Icons.create(header,iconName,T.Accent,16)
+        icon.Position=UDim2.fromOffset(12,9)
+    end
+    UI.mk("TextLabel",{BackgroundTransparency=1,Position=UDim2.fromOffset(36,0),
+        Size=UDim2.new(1,-48,1,0),Font=F.Bold,Text=title,TextSize=12,
         TextColor3=T.Text,TextXAlignment=Enum.TextXAlignment.Left},header)
     UI.mk("Frame",{BackgroundColor3=T.StrokeL,BorderSizePixel=0,
         Size=UDim2.new(1,0,0,1),LayoutOrder=1},section)

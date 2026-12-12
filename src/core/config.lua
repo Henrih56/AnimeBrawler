@@ -2,6 +2,8 @@
 -- Config global compartilhada entre todos os modulos via getgenv().LunarFarm
 
 local G = {}
+local HttpService = game:GetService("HttpService")
+local UI_SETTINGS_FILE = "LunarFarmUI.json"
 
 function G.getCFG()
     local g = (type(getgenv) == "function" and getgenv()) or _G
@@ -29,8 +31,40 @@ def("SelectedMobs",        {})
 def("AutoFarmWorld",       1)
 def("UIOpen",              true)
 def("UITheme",             "Dark")
+def("UIAccent",            "Default")
 def("UIKeybind",           "RightShift")
 def("UIScale",             100)
+def("UISidebarCollapsed",  false)
+
+if type(readfile) == "function" then
+    local ok, text = pcall(readfile,UI_SETTINGS_FILE)
+    if ok and type(text) == "string" then
+        local decoded, values = pcall(function() return HttpService:JSONDecode(text) end)
+        if decoded and type(values) == "table" then
+            local cfg = G.getCFG()
+            for _,key in ipairs({"UITheme","UIAccent","UIKeybind"}) do
+                if type(values[key]) == "string" then cfg[key] = values[key] end
+            end
+            if type(values.UIScale) == "number" and values.UIScale == values.UIScale then
+                cfg.UIScale = math.clamp(values.UIScale,70,125)
+            end
+            if type(values.UISidebarCollapsed) == "boolean" then
+                cfg.UISidebarCollapsed = values.UISidebarCollapsed
+            end
+        end
+    end
+end
+
+function G.saveUI()
+    if type(writefile) ~= "function" then return end
+    local cfg = G.getCFG()
+    local data = {
+        UITheme=cfg.UITheme,UIAccent=cfg.UIAccent,UIKeybind=cfg.UIKeybind,
+        UIScale=cfg.UIScale,UISidebarCollapsed=cfg.UISidebarCollapsed,
+    }
+    local ok, encoded = pcall(function() return HttpService:JSONEncode(data) end)
+    if ok then pcall(writefile,UI_SETTINGS_FILE,encoded) end
+end
 
 -- Fighter Mode
 def("FighterModeEnabled",    false)

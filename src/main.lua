@@ -26,11 +26,13 @@ local Utils   = load("core/utils.lua")    -- fmtNum, now, safeWait
 local Remotes = load("core/remotes.lua")  -- R.Action, R.resolve(), etc
 local Game    = load("core/game.lua")     -- getMobList, getNearestMob, etc
 local UI      = load("core/ui.lua")       -- T, F, makeToggle, makeSlider, etc
+local Icons   = load("core/icons.lua")    -- ícones vetoriais compartilhados
 
-if not (Config and Utils and Remotes and Game and UI) then
+if not (Config and Utils and Remotes and Game and UI and Icons) then
     warn("[Lunar Farm] Failed to load core. Aborting.")
     return
 end
+UI.Icons = Icons
 
 -- Estado compartilhado entre modulos
 local state = {
@@ -54,6 +56,7 @@ local state = {
 -- Contexto passado para cada modulo
 local ctx = {
     getCFG  = Config.getCFG,
+    saveUI  = Config.saveUI,
     now     = Utils.now,
     game    = Game,
     remotes = Remotes,

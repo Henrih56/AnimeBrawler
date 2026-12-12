@@ -14,8 +14,8 @@ local function init(ctx, farm, stars, clicker, trial, UI, state)
     local T, F   = UI.T, UI.F
     local mk     = UI.mk
 
-    local WIN_W, WIN_H = 760, 490
-    local SIDE_W       = 150
+    local WIN_W, WIN_H = 780, 640
+    local SIDE_W, NARROW_W = 280, 56
 
     -- ── Protege GUI ──────────────────────────────────────────────────
     local gui = mk("ScreenGui", {
@@ -37,7 +37,7 @@ local function init(ctx, farm, stars, clicker, trial, UI, state)
         BackgroundColor3=T.Bg, BorderSizePixel=0, ClipsDescendants=true,
         GroupTransparency=1,
     }, gui)
-    UI.corner(main,8)
+    UI.corner(main,16)
     UI.stroke(main,T.Stroke,0.3,1)
     local dpi = mk("UIScale",{Scale=1},main)
     local camera = game.Workspace.CurrentCamera
@@ -51,41 +51,54 @@ local function init(ctx, farm, stars, clicker, trial, UI, state)
     state.setUIScale = function(value)
         getCFG().UIScale = value
         updateDpi()
+        ctx.saveUI()
     end
     if camera then camera:GetPropertyChangedSignal("ViewportSize"):Connect(updateDpi) end
     updateDpi()
 
     -- ── Topbar ───────────────────────────────────────────────────────
     local top = mk("Frame", {
-        Size=UDim2.new(1,0,0,48), BackgroundColor3=T.Sidebar, BorderSizePixel=0, ZIndex=10,
+        Size=UDim2.new(1,0,0,76), BackgroundColor3=T.Bg, BorderSizePixel=0, ZIndex=10,
     }, main)
-    UI.corner(top,8)
-    mk("Frame",{BackgroundColor3=T.Sidebar,BorderSizePixel=0,
-        Position=UDim2.new(0,0,1,-8),Size=UDim2.new(1,0,0,8),ZIndex=10},top)
+    UI.corner(top,16)
+    mk("Frame",{BackgroundColor3=T.Bg,BorderSizePixel=0,
+        Position=UDim2.new(0,0,1,-16),Size=UDim2.new(1,0,0,16),ZIndex=10},top)
 
     mk("Frame",{BackgroundColor3=T.Stroke,BorderSizePixel=0,
-        Position=UDim2.new(0,0,1,-1),Size=UDim2.new(1,0,0,1),ZIndex=11},top)
+        Position=UDim2.new(0,12,1,-1),Size=UDim2.new(1,-24,0,1),ZIndex=11},top)
 
-    mk("TextLabel",{BackgroundTransparency=1,Position=UDim2.new(0,16,0,8),
-        Size=UDim2.new(1,-136,0,18),Font=F.Bold,Text="Lunar Farm",
+    local brandIcon = UI.Icons.create(top,"moon",T.Accent,16)
+    brandIcon.Position=UDim2.fromOffset(16,30)
+    brandIcon.ZIndex=12
+
+    mk("TextLabel",{BackgroundTransparency=1,Position=UDim2.new(0,44,0,20),
+        Size=UDim2.new(1,-164,0,20),Font=F.Bold,Text="Lunar Farm",
         TextColor3=T.Text,TextSize=15,TextXAlignment=Enum.TextXAlignment.Left,ZIndex=11},top)
-    mk("TextLabel",{BackgroundTransparency=1,Position=UDim2.new(0,16,0,28),
-        Size=UDim2.new(1,-136,0,13),Font=F.Reg,
+    mk("TextLabel",{BackgroundTransparency=1,Position=UDim2.new(0,44,0,42),
+        Size=UDim2.new(1,-164,0,16),Font=F.Reg,
         Text="Anime Brawlers Simulator  ·  v3.0",
         TextColor3=T.Muted,TextSize=11,TextXAlignment=Enum.TextXAlignment.Left,ZIndex=11},top)
 
-    local function mkWinBtn(xOff,sym,hoverC)
+    local function mkWinBtn(xOff,sym,hoverRole)
         local b = mk("TextButton",{AnchorPoint=Vector2.new(1,0.5),
             Position=UDim2.new(1,xOff,0.5,0),Size=UDim2.new(0,26,0,26),
             BackgroundColor3=T.Card,Text=sym,TextColor3=T.TextSub,
             Font=F.Bold,TextSize=12,AutoButtonColor=false,ZIndex=12},top)
         UI.corner(b,7)
-        b.MouseEnter:Connect(function() UI.animate(b,{BackgroundColor3=hoverC or T.CardHov},0.12) end)
+        b.MouseEnter:Connect(function()
+            UI.animate(b,{BackgroundColor3=T[hoverRole] or T.CardHov},0.12)
+        end)
         b.MouseLeave:Connect(function() UI.animate(b,{BackgroundColor3=T.Card},0.12) end)
         return b
     end
-    local closeBtn = mkWinBtn(-12,"×",T.Bad)
-    local miniBtn  = mkWinBtn(-46,"–",T.CardHov)
+    local closeBtn = mkWinBtn(-12,"×","Bad")
+    local miniBtn  = mkWinBtn(-46,"–","CardHov")
+    local collapseBtn = mkWinBtn(-80,"","CardHov")
+    local searchBtn = mkWinBtn(-114,"","CardHov")
+    local collapseIcon = UI.Icons.create(collapseBtn,"collapse",T.TextSub,16)
+    collapseIcon.Position=UDim2.fromOffset(5,5)
+    local searchIcon = UI.Icons.create(searchBtn,"search",T.TextSub,16)
+    searchIcon.Position=UDim2.fromOffset(5,5)
 
     -- Drag
     do
@@ -109,14 +122,23 @@ local function init(ctx, farm, stars, clicker, trial, UI, state)
 
     -- ── Body ─────────────────────────────────────────────────────────
     local body = mk("Frame",{BackgroundTransparency=1,
-        Position=UDim2.new(0,0,0,48),Size=UDim2.new(1,0,1,-48)},main)
+        Position=UDim2.new(0,0,0,76),Size=UDim2.new(1,0,1,-76)},main)
 
     -- Sidebar
-    mk("Frame",{BackgroundColor3=T.Sidebar,BorderSizePixel=0,
+    local sidebarBackground = mk("Frame",{BackgroundColor3=T.Bg,BorderSizePixel=0,
         Size=UDim2.new(0,SIDE_W,1,-8),ZIndex=0},body)
+    local searchFrame = mk("Frame",{BackgroundTransparency=1,Visible=false,
+        Position=UDim2.fromOffset(14,10),Size=UDim2.new(0,SIDE_W-28,0,30)},body)
+    local searchBox = mk("TextBox",{Size=UDim2.fromScale(1,1),BackgroundColor3=T.Card,
+        BorderSizePixel=0,ClearTextOnFocus=false,PlaceholderText="Buscar funções...",
+        PlaceholderColor3=T.TextSub,Text="",TextColor3=T.Text,Font=F.Reg,
+        TextSize=12,TextXAlignment=Enum.TextXAlignment.Left},searchFrame)
+    UI.corner(searchBox,6)
+    UI.padding(searchBox,0,0,10,10)
+    UI.stroke(searchBox,T.StrokeL)
     local sidebar = mk("ScrollingFrame",{
         BackgroundTransparency=1,BorderSizePixel=0,
-        Position=UDim2.new(0,10,0,10),Size=UDim2.new(0,SIDE_W-20,1,-82),
+        Position=UDim2.new(0,12,0,12),Size=UDim2.new(0,SIDE_W-24,1,-96),
         CanvasSize=UDim2.new(0,0,0,0),AutomaticCanvasSize=Enum.AutomaticSize.Y,
         ScrollBarThickness=2,ScrollBarImageColor3=T.Stroke,
         ScrollingDirection=Enum.ScrollingDirection.Y,ClipsDescendants=true,
@@ -125,9 +147,10 @@ local function init(ctx, farm, stars, clicker, trial, UI, state)
     mk("UIListLayout",{Padding=UDim.new(0,6),SortOrder=Enum.SortOrder.LayoutOrder},sidebar)
 
     local profile = mk("Frame",{Name="ProfileCard",AnchorPoint=Vector2.new(0,1),
-        Position=UDim2.new(0,0,1,-8),Size=UDim2.new(0,SIDE_W,0,64),
-        BackgroundColor3=T.Sidebar,BorderSizePixel=0},body)
-    mk("Frame",{Size=UDim2.new(1,0,0,1),BackgroundColor3=T.Stroke,BorderSizePixel=0},profile)
+        Position=UDim2.new(0,0,1,-8),Size=UDim2.new(0,SIDE_W,0,72),
+        BackgroundColor3=T.Bg,BorderSizePixel=0},body)
+    mk("Frame",{Position=UDim2.fromOffset(12,0),Size=UDim2.new(1,-24,0,1),
+        BackgroundColor3=T.Stroke,BorderSizePixel=0},profile)
     local avatar = mk("ImageLabel",{Position=UDim2.new(0,10,0.5,-18),Size=UDim2.new(0,36,0,36),
         BackgroundColor3=T.Card,BorderSizePixel=0,Image="",ImageColor3=Color3.new(1,1,1)},profile)
     UI.corner(avatar,18)
@@ -137,10 +160,10 @@ local function init(ctx, farm, stars, clicker, trial, UI, state)
         BackgroundColor3=T.Good,BorderSizePixel=0},avatar)
     UI.corner(online,5)
     UI.stroke(online,T.Sidebar,0,1)
-    mk("TextLabel",{BackgroundTransparency=1,Position=UDim2.new(0,54,0,16),
+    local profileName=mk("TextLabel",{BackgroundTransparency=1,Position=UDim2.new(0,54,0,16),
         Size=UDim2.new(1,-62,0,16),Font=F.Med,Text=LP.DisplayName,TextColor3=T.Text,
         TextSize=12,TextTruncate=Enum.TextTruncate.AtEnd,TextXAlignment=Enum.TextXAlignment.Left},profile)
-    mk("TextLabel",{BackgroundTransparency=1,Position=UDim2.new(0,54,0,33),
+    local profileUser=mk("TextLabel",{BackgroundTransparency=1,Position=UDim2.new(0,54,0,33),
         Size=UDim2.new(1,-62,0,12),Font=F.Reg,Text="@"..LP.Name,TextColor3=T.TextSub,
         TextSize=10,TextTruncate=Enum.TextTruncate.AtEnd,TextXAlignment=Enum.TextXAlignment.Left},profile)
     task.spawn(function()
@@ -151,17 +174,24 @@ local function init(ctx, farm, stars, clicker, trial, UI, state)
     end)
 
     -- Content
-    mk("Frame",{BackgroundColor3=T.Stroke,BorderSizePixel=0,
-        Position=UDim2.new(0,SIDE_W,0,0),Size=UDim2.new(0,1,1,-8)},body)
-    local content = mk("Frame",{BackgroundColor3=T.Panel,BorderSizePixel=0,
-        Position=UDim2.new(0,SIDE_W+1,0,0),Size=UDim2.new(1,-(SIDE_W+1),1,-8),
+    local content = mk("Frame",{BackgroundColor3=T.Bg,BorderSizePixel=0,
+        Position=UDim2.new(0,SIDE_W+12,0,0),Size=UDim2.new(1,-(SIDE_W+24),1,-8),
         ClipsDescendants=true},body)
     local pages = mk("Frame",{BackgroundTransparency=1,Size=UDim2.new(1,0,1,0)},content)
 
     -- ── Sidebar items ────────────────────────────────────────────────
     local sideItems = {}
+    local sideGroups = {}
     local activeItem = nil
     local sideOrder = 0
+    local currentGroup = nil
+    local collapsed = false
+    local searchOpen = false
+    local tooltip = mk("TextLabel",{Visible=false,BackgroundColor3=T.Card,
+        BorderSizePixel=0,Size=UDim2.fromOffset(126,26),Font=F.Reg,
+        Text="",TextColor3=T.Text,TextSize=12,ZIndex=30},gui)
+    UI.corner(tooltip,6)
+    UI.stroke(tooltip,T.StrokeL)
 
     local function setSideActive(name)
         if activeItem == name then return end
@@ -182,6 +212,7 @@ local function init(ctx, farm, stars, clicker, trial, UI, state)
             },0.12)
             item.nameLbl.TextColor3 = on and T.Text or T.TextSub
             item.nameLbl.Font       = on and F.Semi or F.Reg
+            UI.Icons.setColor(item.icon,on and T.Accent or T.TextSub,UI.animate)
             UI.animate(item.iconBg,{BackgroundTransparency=on and 0 or 1},0.12)
             UI.animate(item.glow,{Color=T.Accent,Transparency=on and 0.45 or 1},0.12)
             item.wrapper.Visible = on
@@ -195,13 +226,15 @@ local function init(ctx, farm, stars, clicker, trial, UI, state)
 
     local function makeSideGroup(title)
         sideOrder = sideOrder + 1
-        mk("TextLabel",{BackgroundTransparency=1,
-            Size=UDim2.new(1,-16,0,22),Font=F.Bold,Text=title:upper(),
-            TextColor3=T.TextSub,TextSize=9,
+        local group=mk("TextLabel",{BackgroundTransparency=1,
+            Size=UDim2.new(1,-16,0,24),Font=F.Bold,Text=title:upper(),
+            TextColor3=T.TextSub,TextSize=10,
             TextXAlignment=Enum.TextXAlignment.Left,LayoutOrder=sideOrder},sidebar)
+        currentGroup=group
+        table.insert(sideGroups,group)
     end
 
-    local function makeSideItem(_,name)
+    local function makeSideItem(iconName,name)
         sideOrder = sideOrder + 1
         local wrapper = mk("CanvasGroup",{Visible=false,BackgroundTransparency=1,
             BorderSizePixel=0,Size=UDim2.fromScale(1,1)},pages)
@@ -212,7 +245,7 @@ local function init(ctx, farm, stars, clicker, trial, UI, state)
         UI.padding(page,12,12,12,12)
         mk("UIListLayout",{Padding=UDim.new(0,10),SortOrder=Enum.SortOrder.LayoutOrder},page)
 
-        local btn = mk("TextButton",{Size=UDim2.new(1,0,0,34),
+        local btn = mk("TextButton",{Size=UDim2.new(1,0,0,40),
             BackgroundColor3=Color3.new(0,0,0),BackgroundTransparency=1,
             Text="",AutoButtonColor=false,LayoutOrder=sideOrder},sidebar)
         UI.corner(btn,6)
@@ -223,13 +256,16 @@ local function init(ctx, farm, stars, clicker, trial, UI, state)
         UI.corner(iconBg,2)
         local glow=UI.stroke(iconBg,T.Accent,1,2)
 
+        local icon=UI.Icons.create(btn,iconName,T.TextSub,16)
+        icon.Position=UDim2.new(0,16,0.5,-8)
+
         local nameLbl = mk("TextLabel",{BackgroundTransparency=1,
-            Position=UDim2.new(0,14,0,0),Size=UDim2.new(1,-24,1,0),
+            Position=UDim2.new(0,40,0,0),Size=UDim2.new(1,-46,1,0),
             Font=F.Med,Text=name,TextColor3=T.TextSub,TextSize=13,
             TextXAlignment=Enum.TextXAlignment.Left},btn)
 
         local entry = {name=name,page=page,wrapper=wrapper,btn=btn,nameLbl=nameLbl,
-            iconBg=iconBg,glow=glow}
+            iconBg=iconBg,glow=glow,icon=icon,group=currentGroup}
         table.insert(sideItems,entry)
         btn.MouseButton1Click:Connect(function() setSideActive(name) end)
         btn.MouseEnter:Connect(function()
@@ -239,23 +275,71 @@ local function init(ctx, farm, stars, clicker, trial, UI, state)
         end)
         btn.MouseLeave:Connect(function()
             if activeItem~=name then UI.animate(btn,{BackgroundTransparency=1},0.12) end
+            tooltip.Visible=false
+        end)
+        btn.MouseEnter:Connect(function()
+            if collapsed then
+                tooltip.Text=name
+                tooltip.Position=UDim2.fromOffset(btn.AbsolutePosition.X+btn.AbsoluteSize.X+6,
+                    btn.AbsolutePosition.Y)
+                tooltip.Visible=true
+            end
         end)
         return page
     end
 
     makeSideGroup("Farm")
-    local farmPage    = makeSideItem(nil, "Auto Farm")
-    local targetsPage = makeSideItem(nil, "Targets")
+    local farmPage    = makeSideItem("farm", "Auto Farm")
+    local targetsPage = makeSideItem("targets", "Targets")
     makeSideGroup("Automation")
-    local starsPage   = makeSideItem(nil, "Auto Stars")
-    local trialPage   = makeSideItem(nil, "Auto Trial")
+    local starsPage   = makeSideItem("stars", "Auto Stars")
+    local trialPage   = makeSideItem("trial", "Auto Trial")
     makeSideGroup("Events")
-    local raidPage    = makeSideItem(nil, "Auto Raid")
-    local riftPage    = makeSideItem(nil, "Auto Rift")
-    local castlePage  = makeSideItem(nil, "Auto Castle")
-    local questPage   = makeSideItem(nil, "Auto Quest")
+    local raidPage    = makeSideItem("raid", "Auto Raid")
+    local riftPage    = makeSideItem("rift", "Auto Rift")
+    local castlePage  = makeSideItem("castle", "Auto Castle")
+    local questPage   = makeSideItem("quest", "Auto Quest")
     makeSideGroup("System")
-    local miscPage    = makeSideItem(nil,"Settings")
+    local miscPage    = makeSideItem("settings","Settings")
+    local searchEmpty=mk("TextLabel",{Visible=false,BackgroundTransparency=1,
+        Size=UDim2.new(1,0,0,26),LayoutOrder=sideOrder+1,Font=F.Reg,
+        Text="Nenhum resultado",TextColor3=T.TextSub,TextSize=11},sidebar)
+
+    local function setCollapsed(value)
+        collapsed=value
+        local width=value and NARROW_W or SIDE_W
+        getCFG().UISidebarCollapsed=value
+        ctx.saveUI()
+        tooltip.Visible=false
+        if value then
+            searchOpen=false
+            searchFrame.Visible=false
+            searchBox.Text=""
+        end
+        UI.animate(sidebarBackground,{Size=UDim2.new(0,width,1,-8)},0.2)
+        UI.animate(sidebar,{Size=UDim2.new(0,width-24,1,searchOpen and -134 or -96),
+            Position=UDim2.fromOffset(12,searchOpen and 50 or 12)},0.2)
+        UI.animate(profile,{Size=UDim2.new(0,width,0,72)},0.2)
+        UI.animate(content,{Position=UDim2.new(0,width+12,0,0),
+            Size=UDim2.new(1,-(width+24),1,-8)},0.2)
+        profileName.Visible=not value
+        profileUser.Visible=not value
+        for _,group in ipairs(sideGroups) do group.Visible=not value end
+        for _,item in ipairs(sideItems) do item.nameLbl.Visible=not value end
+        UI.Icons.setColor(collapseIcon,T.TextSub,UI.animate)
+        collapseIcon.Rotation=value and 180 or 0
+    end
+    collapseBtn.MouseButton1Click:Connect(function() setCollapsed(not collapsed) end)
+    searchBtn.MouseButton1Click:Connect(function()
+        if collapsed then setCollapsed(false) end
+        searchOpen=not searchOpen
+        searchFrame.Visible=searchOpen
+        UI.animate(sidebar,{Position=UDim2.fromOffset(12,searchOpen and 50 or 12),
+            Size=UDim2.new(0,SIDE_W-24,1,searchOpen and -134 or -96)},0.18)
+        if searchOpen then searchBox:CaptureFocus()
+        else searchBox.Text="" end
+    end)
+    if getCFG().UISidebarCollapsed then setCollapsed(true) end
 
     local toggleKey = Enum.KeyCode.RightShift
     local bindingKey = false
@@ -272,12 +356,23 @@ local function init(ctx, farm, stars, clicker, trial, UI, state)
         if UI.setTheme(name,gui) then
             avatar.ImageColor3=Color3.new(1,1,1)
             getCFG().UITheme = name
+            ctx.saveUI()
+            return true
+        end
+        return false
+    end
+    state.setUIAccent = function(name)
+        if UI.setAccent(name,gui) then
+            getCFG().UIAccent=name
+            ctx.saveUI()
             return true
         end
         return false
     end
     local savedTheme = getCFG().UITheme
     if savedTheme and savedTheme ~= UI.getTheme() then state.setUITheme(savedTheme) end
+    local savedAccent = getCFG().UIAccent
+    if savedAccent and savedAccent ~= UI.getAccent() then state.setUIAccent(savedAccent) end
 
     -- ── Carrega paginas ──────────────────────────────────────────────
     local BASE = ctx.BASE or ""
@@ -308,6 +403,37 @@ local function init(ctx, farm, stars, clicker, trial, UI, state)
     loadPage("pages/castle_page.lua",  castlePage)
     loadPage("pages/quest_page.lua",   questPage)
     loadPage("pages/settings_page.lua",miscPage)
+
+    searchBox:GetPropertyChangedSignal("Text"):Connect(function()
+        local query=searchBox.Text:lower():match("^%s*(.-)%s*$")
+        local first, count=nil,0
+        for _,item in ipairs(sideItems) do
+            local matches=item.name:lower():find(query,1,true)~=nil
+            if not matches and query~="" then
+                for _,node in ipairs(item.page:GetDescendants()) do
+                    if (node:IsA("TextLabel") or node:IsA("TextButton"))
+                        and node.Text:lower():find(query,1,true) then
+                        matches=true
+                        break
+                    end
+                end
+            end
+            item.btn.Visible=matches
+            if matches then
+                count=count+1
+                first=first or item.name
+            end
+        end
+        for _,group in ipairs(sideGroups) do
+            local any=false
+            for _,item in ipairs(sideItems) do
+                if item.group==group and item.btn.Visible then any=true; break end
+            end
+            group.Visible=any and not collapsed
+        end
+        searchEmpty.Visible=count==0
+        if query~="" and first then setSideActive(first) end
+    end)
 
     -- ── Minimize / Close ─────────────────────────────────────────────
     local minimized = false
@@ -352,6 +478,7 @@ local function init(ctx, farm, stars, clicker, trial, UI, state)
                 if inp.KeyCode ~= Enum.KeyCode.Unknown and inp.KeyCode ~= Enum.KeyCode.Escape then
                     toggleKey = inp.KeyCode
                     getCFG().UIKeybind = toggleKey.Name
+                    ctx.saveUI()
                     callback(toggleKey)
                 else
                     callback(nil)
