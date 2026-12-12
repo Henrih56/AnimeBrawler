@@ -134,7 +134,7 @@ local function init(ctx)
     local function step()
         local cfg = getCFG()
         if not (cfg.AutoStarsEnabled and R.Action) then return end
-        if cfg.AutoTrialEnabled and (state.trialState == "FIGHTING" or state.trialState == "GOING") then return end
+        if cfg.AutoTrialEnabled and (state.trialState == "FIGHTING" or state.trialState == "GOING" or state.trialState == "LOBBY") then return end
         if cfg.AutoFeedEnabled and state.needsFeed and not isFeedRunning then doFeed(); return end
         if isFeedRunning then return end
 

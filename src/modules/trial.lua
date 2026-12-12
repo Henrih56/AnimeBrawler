@@ -19,6 +19,24 @@ local function init(ctx)
     local lastPortalMove = -math.huge
     local combatTarget = nil
     local clearedRoom = nil
+    local lastRoomEntry = -math.huge
+    local lobbyId = nil
+    local lobbyObservedAt = nil
+    local continuedRoom = nil
+    local lastContinueAttempt = -math.huge
+
+    local function getContinuePrompt(trialId, roomNumber)
+        local runtime = WS:FindFirstChild("TrialRuntime")
+        local trial = runtime and runtime:FindFirstChild(tostring(trialId))
+        local room = trial and trial:FindFirstChild("Room" .. tostring(roomNumber))
+        local geometry = room and room:FindFirstChild("CriticalGeometry")
+        local button = geometry and geometry:FindFirstChild("TrialButton")
+        local prompt = button and button:FindFirstChildWhichIsA("ProximityPrompt")
+        if prompt and prompt.Enabled and prompt.ActionText == "Continue" then
+            return prompt
+        end
+        return nil
+    end
 
     local function getSecsUntilNext()
         local ts = RS:FindFirstChild("TrialState")
@@ -42,13 +60,61 @@ local function init(ctx)
         return nil
     end
 
+    local function enterReadyRoom()
+        local waitingId = LP:GetAttribute("TrialWaitingLobbyId")
+        local trialState = RS:FindFirstChild("TrialState")
+        local startedAt = trialState and trialState:GetAttribute("LastStartedAt")
+        if type(waitingId) ~= "string" or waitingId == ""
+            or type(startedAt) ~= "number" then return end
+        if lobbyId ~= waitingId then
+            lobbyId = waitingId
+            lobbyObservedAt = WS:GetServerTimeNow()
+        end
+
+        local runtime = WS:FindFirstChild("TrialRuntime")
+        local trial = runtime and runtime:FindFirstChild(waitingId)
+        local room = trial and trial:FindFirstChild("Room1")
+        if not (room and room:GetAttribute("TrialNPCsReady") == true) then return end
+        local startedSinceLobby = startedAt >= lobbyObservedAt
+        if not startedSinceLobby then
+            local live = G.getLiveFolder()
+            local activeEnemy = false
+            if live then
+                for _, npc in ipairs(live:GetChildren()) do
+                    if npc:GetAttribute("TrialId") == waitingId
+                        and npc:GetAttribute("TrialRoomActive") == true then
+                        activeEnemy = true
+                        break
+                    end
+                end
+            end
+            if not activeEnemy then return end
+        end
+        local decoration = room:FindFirstChild("Decoration")
+        local spawners = decoration and decoration:FindFirstChild("Spawners")
+        local spawnPart = spawners and spawners:FindFirstChild("LacaioPartSpawner")
+        local hrp = G.getHRP()
+        if not (spawnPart and spawnPart:IsA("BasePart") and hrp) then return end
+        local n = now()
+        if n - lastRoomEntry < 2 then return end
+        if (hrp.Position - spawnPart.Position).Magnitude > 12 then
+            local ok = pcall(function()
+                hrp.CFrame = CFrame.new(spawnPart.Position + Vector3.new(0,4,0))
+            end)
+            if ok then lastRoomEntry = n end
+        end
+    end
+
     local function step()
         local cfg = getCFG()
         local secs = getSecsUntilNext()
         state.nextTrialSeconds = secs
         if not cfg.AutoTrialEnabled then
-            state.trialState = "IDLE"; menuEnterAt = nil; return
+            state.trialState = "IDLE"; menuEnterAt = nil
+            lobbyId = nil; lobbyObservedAt = nil
+            return
         end
+        local fullAuto = cfg.AutoTrialMode ~= "Attack Only"
 
         local activeId = LP:GetAttribute("ActiveTrialId")
         local inLobby  = LP:GetAttribute("InTrialLobby") == true
@@ -60,6 +126,33 @@ local function init(ctx)
             if clearedRoom ~= room then
                 clearedRoom = room
                 combatTarget = nil
+                continuedRoom = nil
+            end
+
+            local prompt = fullAuto and getContinuePrompt(activeId, room) or nil
+            if prompt and continuedRoom ~= room and now() - lastContinueAttempt >= 2 then
+                lastContinueAttempt = now()
+                local hrp = G.getHRP()
+                local part = prompt.Parent
+                if hrp and part and part:IsA("BasePart") then
+                    local distance = (hrp.Position - part.Position).Magnitude
+                    if distance > prompt.MaxActivationDistance - 2 then
+                        pcall(function()
+                            hrp.CFrame = CFrame.new(part.Position + Vector3.new(0,3,0))
+                        end)
+                        task.wait(0.2)
+                    end
+                    if prompt.Enabled and LP:GetAttribute("ActiveTrialId") == activeId
+                        and tonumber(LP:GetAttribute("TrialRoom")) == room
+                        and type(fireproximityprompt) == "function" then
+                        local ok, err = pcall(fireproximityprompt, prompt)
+                        if ok then
+                            continuedRoom = room
+                        else
+                            warn("[Lunar Farm] Trial continue prompt failed: " .. tostring(err))
+                        end
+                    end
+                end
             end
 
             local range = tonumber(cfg.AutoTrialRange) or 140
@@ -69,9 +162,9 @@ local function init(ctx)
             if live and hrp then
                 for _, m in ipairs(live:GetChildren()) do
                     if G.isAliveModel(m) and m:GetAttribute("TrialId") == activeId
-                        and m:GetAttribute("TrialRoomActive") ~= false then
+                        and m:GetAttribute("TrialRoomActive") == true then
                         local p = G.getModelPos(m)
-                        if p then
+                        if p and (fullAuto or (p - hrp.Position).Magnitude <= range) then
                             table.insert(enemies, m)
                         end
                     end
@@ -88,9 +181,9 @@ local function init(ctx)
                 for _, enemy in ipairs(enemies) do
                     if enemy == combatTarget then t = enemy; break end
                 end
-                if combatTarget ~= t then
+                if fullAuto and combatTarget ~= t then
                     local p = G.getModelPos(t)
-                    if p and (p - hrp.Position).Magnitude > range then
+                    if p and (p - hrp.Position).Magnitude > 12 then
                         local ok = pcall(function()
                             hrp.CFrame = CFrame.lookAt(p + Vector3.new(0,3,7), p)
                         end)
@@ -114,10 +207,13 @@ local function init(ctx)
             if not activeId then
                 clearedRoom = nil
                 combatTarget = nil
+                if fullAuto then enterReadyRoom() end
             end
 
         elseif secs ~= nil then
-            if secs <= 60 then
+            lobbyId = nil
+            lobbyObservedAt = nil
+            if fullAuto and secs <= 60 then
                 state.trialState = "GOING"
                 local n = now()
                 if R.TrialAction and not menuEnterAt and n - lastMenuEnter >= 3 then

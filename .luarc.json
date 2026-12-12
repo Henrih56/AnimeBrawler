@@ -18,6 +18,7 @@
     "gethui",
     "mouse1click",
     "mouse1press",
-    "mouse1release"
+    "mouse1release",
+    "fireproximityprompt"
   ]
 }

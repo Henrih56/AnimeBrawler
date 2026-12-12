@@ -5,7 +5,37 @@ local function init(page, ctx, farm, stars, clicker, trialModule, UI, state)
     local T, F   = UI.T, UI.F
 
     local _, mainBody = UI.makeSection(page, "Auto Trial", "rbxassetid://6031068433")
-    UI.makeToggle(mainBody,"Enabled",          "AutoTrialEnabled",     "Automatically enters and clears trials", getCFG)
+    UI.makeToggle(mainBody,"Enabled", "AutoTrialEnabled", "", getCFG)
+    local modeRow = UI.mk("Frame", {
+        BackgroundTransparency=1, Size=UDim2.new(1,0,0,34),
+    }, mainBody)
+    UI.mk("UIListLayout", {
+        FillDirection=Enum.FillDirection.Horizontal, Padding=UDim.new(0,8),
+    }, modeRow)
+    local modeButtons = {}
+    local rangeCard
+    local function refreshMode()
+        local selected = getCFG().AutoTrialMode or "Full Auto"
+        for mode, button in pairs(modeButtons) do
+            button.BackgroundColor3 = mode == selected and T.Accent or T.Card
+            button.TextColor3 = mode == selected and T.White or T.TextSub
+        end
+        if rangeCard then rangeCard.Visible = selected == "Attack Only" end
+    end
+    for _, mode in ipairs({"Full Auto", "Attack Only"}) do
+        local button = UI.mk("TextButton", {
+            Size=UDim2.new(0.5,-4,1,0), BackgroundColor3=T.Card,
+            BorderSizePixel=0, AutoButtonColor=false,
+            Text=mode, TextColor3=T.TextSub, Font=F.Semi, TextSize=12,
+        }, modeRow)
+        UI.corner(button,7)
+        modeButtons[mode] = button
+        button.MouseButton1Click:Connect(function()
+            getCFG().AutoTrialMode = mode
+            refreshMode()
+        end)
+    end
+    refreshMode()
 
     local statusLbl = UI.makeLabel(mainBody,"Status: OFF",T.Muted)
     statusLbl.Font=F.Bold; statusLbl.TextSize=13
@@ -15,7 +45,9 @@ local function init(page, ctx, farm, stars, clicker, trialModule, UI, state)
     local btnLbl  = UI.makeLabel(mainBody,"Button: -",  T.TextSub)
 
     UI.makeSlider(mainBody,"Attack Delay (s)",      "AutoTrialAttackDelay",0.03,0.5,0.01,2,"",getCFG)
-    UI.makeSlider(mainBody,"Detection Range", "AutoTrialRange",      30,  400,10,  0,"",getCFG)
+    rangeCard = UI.makeSlider(mainBody,"Attack Range (studs)", "AutoTrialRange",
+        5, 400, 5, 0, "Attack Only: targets inside this radius", getCFG)
+    refreshMode()
 
     local _, actBody = UI.makeSection(page,"Manual Actions","rbxassetid://6031225819")
     UI.makeButton(actBody,"Enter Trial",T.Blue,function()
@@ -38,6 +70,7 @@ local function init(page, ctx, farm, stars, clicker, trialModule, UI, state)
                 timerLbl.Text = "Next trial: --:--"
             end
             local ts = state.trialState or "IDLE"
+            refreshMode()
             local lp = ctx.LP
             local room = tonumber(lp:GetAttribute("TrialRoom") or 0) or 0
             if ts=="FIGHTING" then

@@ -53,6 +53,7 @@ def("AutoFeedKeepRarity",  "Legendary")
 
 -- Auto Trial
 def("AutoTrialEnabled",      false)
+def("AutoTrialMode",         "Full Auto")
 def("AutoTrialRange",        140)
 def("AutoTrialAttackDelay",  0.12)
 def("AutoTrialPressButton",  true)

@@ -56,7 +56,7 @@ local function init(ctx)
         local cfg = getCFG()
         if not cfg.FighterModeEnabled then return end
         if not R.Action then return end
-        if cfg.AutoTrialEnabled and (state.trialState == "FIGHTING" or state.trialState == "GOING") then return end
+        if cfg.AutoTrialEnabled and (state.trialState == "FIGHTING" or state.trialState == "GOING" or state.trialState == "LOBBY") then return end
         local delay = tonumber(cfg.FighterModeDelay) or 0.15
         if (now() - lastFighter) < delay then return end
         local mobs = G.getMobsInRange(tonumber(cfg.FighterModeRange) or 200, cfg.SelectedMobs)
@@ -80,7 +80,7 @@ local function init(ctx)
             state.currentTarget = nil; teleportedTarget = nil
             return
         end
-        if cfg.AutoTrialEnabled and (state.trialState == "FIGHTING" or state.trialState == "GOING") then return end
+        if cfg.AutoTrialEnabled and (state.trialState == "FIGHTING" or state.trialState == "GOING" or state.trialState == "LOBBY") then return end
         R.resolve()
         if not R.Action then return end
         equipBest()
