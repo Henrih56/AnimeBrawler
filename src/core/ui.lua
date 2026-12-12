@@ -62,19 +62,29 @@ function UI.setTheme(name, gui)
     T.White = Color3.new(1,1,1)
     currentTheme = name
     if not gui then return true end
-    local colorMap = {}
-    for _,key in ipairs(paletteKeys) do colorMap[previous[key]] = T[key] end
-    for _, alias in ipairs(aliases) do
-        if not colorMap[previous[alias]] then colorMap[previous[alias]] = T[alias] end
+    local roles = {}
+    for _,key in ipairs(paletteKeys) do roles[#roles+1] = key end
+    for _,alias in ipairs(aliases) do roles[#roles+1] = alias end
+    local function mappedColor(color)
+        for _,key in ipairs(roles) do
+            local old = previous[key]
+            if old and math.abs(color.R-old.R)<0.001
+                and math.abs(color.G-old.G)<0.001
+                and math.abs(color.B-old.B)<0.001 then
+                return T[key]
+            end
+        end
+        return nil
     end
-    -- Uma troca de tema também atualiza as páginas já renderizadas.
+    -- Compara componentes, não a identidade de Color3 como chave de tabela.
     local function recolor(object)
         local properties = {"BackgroundColor3","TextColor3","ImageColor3"}
         if object:IsA("UIStroke") then properties = {"Color"} end
         for _, property in ipairs(properties) do
             local ok, color = pcall(function() return object[property] end)
-            if ok and colorMap[color] then
-                pcall(function() object[property] = colorMap[color] end)
+            if ok and typeof(color) == "Color3" then
+                local replacement = mappedColor(color)
+                if replacement then object[property] = replacement end
             end
         end
     end

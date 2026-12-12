@@ -32,9 +32,13 @@ local function init(page, ctx, farm, stars, clicker, trial, UI, state)
             BackgroundColor3=T.CardHov,BorderSizePixel=0,AutoButtonColor=false,
             Font=UI.F.Reg,Text=name,TextColor3=T.Text,TextSize=12},options)
         UI.corner(option,5)
-        option.MouseButton1Click:Connect(function()
-            state.setUITheme(name)
-            showOptions(false)
+        option.Activated:Connect(function()
+            local ok, applied = pcall(state.setUITheme,name)
+            if not ok then
+                warn("[Lunar Farm] Theme error: "..tostring(applied))
+            elseif applied then
+                showOptions(false)
+            end
         end)
     end
     themeButton.MouseButton1Click:Connect(function() showOptions(not expanded) end)
