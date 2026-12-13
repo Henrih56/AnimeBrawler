@@ -2,6 +2,7 @@
 -- Auto Stars + Auto Feed
 
 local WS = game:GetService("Workspace")
+local RS = game:GetService("ReplicatedStorage")
 
 -- Stars confirmadas via Studio (GameConfig.Worlds + Workspace.PartStarAproximity)
 local STARS_OPTIONS = {
@@ -30,6 +31,27 @@ local function init(ctx)
     local openCount      = 0
     local rollsSinceFeed = 0
     local isFeedRunning  = false
+    local openPending    = false
+    local pendingSince   = 0
+
+    local gachaRollVisual = nil
+    local visualModule = RS:FindFirstChild("GachaRollVisual")
+    if visualModule and visualModule:IsA("ModuleScript") then
+        local ok, result = pcall(require, visualModule)
+        if ok and type(result) == "table" then gachaRollVisual = result end
+    end
+
+    if R.ActionResult then
+        R.ActionResult.OnClientEvent:Connect(function(_, _, _, context)
+            if context == "StarOpen" then openPending = false end
+        end)
+    end
+
+    local function isRevealPlaying()
+        if not (gachaRollVisual and type(gachaRollVisual.IsPlaying) == "function") then return false end
+        local ok, playing = pcall(gachaRollVisual.IsPlaying)
+        return ok and playing == true
+    end
 
     -- Teleporta para o Part de proximidade (servidor valida distancia)
     local function teleportToStarPart(opt)
@@ -133,6 +155,21 @@ local function init(ctx)
         state.feedLastTime = os.clock()
     end
 
+    -- ── FastOpen spoof ───────────────────────────────────────────────
+    -- GachaRollVisual.play() lê LocalPlayer:GetAttribute("FastOpenOwned") no momento
+    -- em que é chamado (linha ~1858 do GachaRollVisual). Setamos true antes do Fire
+    -- e restauramos o valor original logo depois, para a animação rodar em 2x sem
+    -- precisar ter comprado a gamepass.
+    local function applyFastOpenSpoof()
+        local original = LP:GetAttribute("FastOpenOwned")
+        LP:SetAttribute("FastOpenOwned", true)
+        -- Restaura após 1 frame (Play() é chamado pelo GameClient em task.spawn logo após
+        -- receber a resposta do servidor, então 0.1s é suficiente para o Play capturar)
+        task.delay(0.1, function()
+            LP:SetAttribute("FastOpenOwned", original)
+        end)
+    end
+
     local function step()
         local cfg = getCFG()
         if not (cfg.AutoStarsEnabled and R.Action) then return end
@@ -140,10 +177,13 @@ local function init(ctx)
         if cfg.AutoFeedEnabled and state.needsFeed and not isFeedRunning then doFeed(); return end
         if isFeedRunning then return end
 
-        local delay = tonumber(cfg.AutoStarsDelay) or 1.2
-        if cfg.AutoStarsFastEnabled and LP:GetAttribute("FastOpenOwned") == true then
-            delay /= 2
+        if openPending then
+            if (now() - pendingSince) < 15 then return end
+            openPending = false
         end
+        if isRevealPlaying() then return end
+
+        local delay = tonumber(cfg.AutoStarsDelay) or 1.2
         if (now() - lastOpen) < delay then return end
         lastOpen = now()
 
@@ -153,6 +193,14 @@ local function init(ctx)
         local tpOk = teleportToStarPart(opt)
         if tpOk then task.wait(0.15) end
 
+        -- Seta o atributo ANTES do FireServer para que quando o GameClient receber
+        -- a resposta e chamar GachaRollVisual.Play, o atributo já esteja true.
+        if cfg.AutoStarsFastEnabled then
+            applyFastOpenSpoof()
+        end
+
+        openPending = true
+        pendingSince = now()
         local ok = pcall(function() R.Action:FireServer("Gacha", opt[1], opt[2]) end)
         if ok then
             openCount      = openCount + 1
@@ -166,6 +214,8 @@ local function init(ctx)
                     state.needsFeed = true
                 end
             end
+        else
+            openPending = false
         end
     end
 

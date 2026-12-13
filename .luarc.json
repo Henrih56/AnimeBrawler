@@ -1,4 +1,10 @@
 {
+  "runtime.version": "Lua 5.1",
+  "diagnostics.disable": [
+    "deprecated",
+    "undefined-global",
+    "lowercase-global"
+  ],
   "diagnostics.globals": [
     "game",
     "task",
@@ -19,6 +25,9 @@
     "mouse1click",
     "mouse1press",
     "mouse1release",
-    "fireproximityprompt"
+    "fireproximityprompt",
+    "readfile",
+    "writefile",
+    "typeof"
   ]
 }
