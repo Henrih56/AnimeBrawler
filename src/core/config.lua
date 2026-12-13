@@ -87,6 +87,7 @@ def("RapidFireDelay",     0.01)
 
 -- Auto Stars
 def("AutoStarsEnabled", false)
+def("AutoStarsFastEnabled", false)
 def("AutoStarsMode",    "Best Unlocked")
 def("AutoStarsWorld",   1)
 def("AutoStarsDelay",   1.2)

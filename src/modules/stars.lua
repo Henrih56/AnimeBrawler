@@ -141,6 +141,9 @@ local function init(ctx)
         if isFeedRunning then return end
 
         local delay = tonumber(cfg.AutoStarsDelay) or 1.2
+        if cfg.AutoStarsFastEnabled and LP:GetAttribute("FastOpenOwned") == true then
+            delay /= 2
+        end
         if (now() - lastOpen) < delay then return end
         lastOpen = now()
 
