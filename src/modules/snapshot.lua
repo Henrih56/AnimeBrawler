@@ -15,6 +15,7 @@ local RARITY_RANK = {Common=1,Rare=2,Epic=3,Legendary=4,Mythical=5,Secret=6}
 
 local function init(ctx)
     local getCFG = ctx.getCFG
+    local getFeedSet = ctx.getFeedSet
     local R      = ctx.remotes
     local state  = ctx.state
 
@@ -129,17 +130,16 @@ local function init(ctx)
         return out
     end
 
-    -- Conta quantos fighters sao candidatos ao feed (nao equipados, nao starter, nao locked, abaixo da raridade minima)
-    local function getFeedCandidates(targetUID, keepRarityStr)
+    -- Fighters candidatos ao feed: nao equipados, nao starter, nao locked e com raridade selecionada no filtro
+    local function getFeedCandidates(targetUID)
         local snap = state.cachedSnapshot
         if type(snap) ~= "table" or type(snap.Inventory) ~= "table" then return {} end
-        local keepRank = RARITY_RANK[keepRarityStr or "Legendary"] or 4
+        local feedSet = getFeedSet and getFeedSet() or {}
         local out = {}
         for _, f in ipairs(snap.Inventory) do
             local uid = tostring(f.UID or "")
             if uid ~= "" and uid ~= tostring(targetUID or "") and not f.Starter and not f.Equipped and not f.Locked then
-                local rank = RARITY_RANK[tostring(f.Rarity or "Common")] or 1
-                if rank < keepRank then
+                if feedSet[tostring(f.Rarity or "Common")] then
                     table.insert(out, uid)
                 end
             end

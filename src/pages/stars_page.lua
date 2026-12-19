@@ -65,7 +65,7 @@ local function init(page, ctx, farm, starsModule, clicker, trial, UI, state)
     UI.makeToggle(feedBody, "Auto Feed",     "AutoFeedEnabled",   "Feeds fighters when the inventory fills up", getCFG)
     UI.makeSlider(feedBody, "Threshold (%)", "AutoFeedThreshold", 10, 100, 5, 0, "Inventory percentage before feeding", getCFG)
 
-    -- Manter raridade minima
+    -- Raridades que podem ser dadas de feed (Secret nunca)
     local rarCard = mk("Frame", {
         BackgroundColor3 = T.Card, BorderSizePixel = 0,
         Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y,
@@ -78,7 +78,7 @@ local function init(page, ctx, farm, starsModule, clicker, trial, UI, state)
     }, rarCard)
     mk("TextLabel", {
         BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 16), LayoutOrder = 1,
-        Font = F.Semi, Text = "Keep rarity >=", TextColor3 = T.Text,
+        Font = F.Semi, Text = "Feed rarities", TextColor3 = T.Text,
         TextSize = 13, TextXAlignment = Enum.TextXAlignment.Left,
     }, rarCard)
 
@@ -94,27 +94,49 @@ local function init(page, ctx, farm, starsModule, clicker, trial, UI, state)
         Epic      = Color3.fromRGB(160, 70,  255),
         Legendary = Color3.fromRGB(255, 170, 30),
         Mythical  = Color3.fromRGB(255, 60,  60),
-        Secret    = Color3.fromRGB(255, 215, 0),
     }
-    for _, rar in ipairs({"Common", "Rare", "Epic", "Legendary", "Mythical", "Secret"}) do
-        local isCur = getCFG().AutoFeedKeepRarity == rar
+    local feedRarities = ctx.feedRarities or {"Common","Rare","Epic","Legendary","Mythical"}
+
+    local function isSelected(rar)
+        local list = getCFG().AutoFeedRarities
+        if type(list) ~= "table" then return false end
+        for _, r in ipairs(list) do
+            if r == rar then return true end
+        end
+        return false
+    end
+
+    local function syncRarBtns()
+        for _, x in ipairs(rarBtns) do
+            local on = isSelected(x.r)
+            x.b.BackgroundColor3 = on and (RAR_COLORS[x.r] or T.Accent) or T.CardHov
+            x.b.TextColor3       = on and Color3.new(0,0,0) or T.Text
+        end
+    end
+
+    for _, rar in ipairs(feedRarities) do
         local rb = mk("TextButton", {
-            Size = UDim2.new(1/6, -4, 1, 0),
-            BackgroundColor3 = isCur and (RAR_COLORS[rar] or T.Accent) or T.CardHov,
-            Text = rar, TextColor3 = isCur and Color3.new(0,0,0) or T.Text,
+            Size = UDim2.new(1/#feedRarities, -4, 1, 0),
+            BackgroundColor3 = isSelected(rar) and (RAR_COLORS[rar] or T.Accent) or T.CardHov,
+            Text = rar, TextColor3 = isSelected(rar) and Color3.new(0,0,0) or T.Text,
             Font = F.Reg, TextSize = 10, AutoButtonColor = false,
         }, rarRow)
         UI.corner(rb, 5)
         table.insert(rarBtns, {r = rar, b = rb})
         rb.MouseButton1Click:Connect(function()
-            getCFG().AutoFeedKeepRarity = rar
-            for _, x in ipairs(rarBtns) do
-                local on = x.r == rar
-                x.b.BackgroundColor3 = on and (RAR_COLORS[x.r] or T.Accent) or T.CardHov
-                x.b.TextColor3       = on and Color3.new(0,0,0) or T.Text
+            local cfg = getCFG()
+            local chosen = isSelected(rar)
+            local nextList = {}
+            for _, r in ipairs(feedRarities) do
+                if (r == rar and not chosen) or (r ~= rar and isSelected(r)) then
+                    table.insert(nextList, r)
+                end
             end
+            cfg.AutoFeedRarities = nextList
+            syncRarBtns()
         end)
     end
+    syncRarBtns()
 
     -- ── Picker do Fighter Alvo ──────────────────────────────────────
     mk("TextLabel", {

@@ -98,7 +98,22 @@ def("AutoStarsDelay",   1.2)
 def("AutoFeedEnabled",     false)
 def("AutoFeedTarget",      "")
 def("AutoFeedThreshold",   90)
-def("AutoFeedKeepRarity",  "Legendary")
+def("AutoFeedRarities",    {"Common","Rare","Epic"})
+
+-- Secret nunca e candidato a feed; o filtro vai ate Mythical
+G.FEED_RARITIES = {"Common","Rare","Epic","Legendary","Mythical"}
+
+function G.getFeedSet()
+    local list = G.getCFG().AutoFeedRarities
+    if type(list) ~= "table" then list = {"Common","Rare","Epic"} end
+    local set = {}
+    for _, allowed in ipairs(G.FEED_RARITIES) do
+        for _, r in ipairs(list) do
+            if r == allowed then set[allowed] = true; break end
+        end
+    end
+    return set
+end
 
 -- Auto Trial
 def("AutoTrialEnabled",      false)

@@ -19,10 +19,9 @@ local STARS_OPTIONS = {
     {9, "ElbafStar",           "W9 · Giant Star",            "ElbafStarPart",          10000000},
 }
 
-local RARITY_RANK = {Common=1, Rare=2, Epic=3, Legendary=4, Mythical=5, Secret=6}
-
 local function init(ctx)
     local getCFG  = ctx.getCFG
+    local getFeedSet = ctx.getFeedSet
     local R       = ctx.remotes
     local G       = ctx.game
     local now     = ctx.now
@@ -120,15 +119,14 @@ local function init(ctx)
             return
         end
 
-        local inv       = snap.Inventory
-        local keepRank  = RARITY_RANK[cfg.AutoFeedKeepRarity or "Legendary"] or 4
-        local uids      = {}
+        local inv    = snap.Inventory
+        local feedSet = getFeedSet and getFeedSet() or {}
+        local uids   = {}
 
         for _, f in ipairs(inv) do
             local uid = tostring(f.UID or "")
             if uid ~= "" and uid ~= targetUID and not f.Starter and not f.Equipped and not f.Locked then
-                local rank = RARITY_RANK[tostring(f.Rarity or "Common")] or 1
-                if rank < keepRank then
+                if feedSet[tostring(f.Rarity or "Common")] then
                     table.insert(uids, uid)
                 end
             end
