@@ -44,6 +44,29 @@ function G.isAliveModel(m)
     return (m:FindFirstChild("HumanoidRootPart") or m:FindFirstChildWhichIsA("BasePart")) ~= nil
 end
 
+-- Valida se o mob pode ser alvo de ataque (espelha validPointerTarget do GameClient)
+function G.isValidMob(m)
+    if not (m and m:IsA("Model") and m.Parent) then return false end
+    if not m:GetAttribute("IsGameNPC") then return false end
+    if m:GetAttribute("Defeated") then return false end
+    if m:GetAttribute("RaidInvulnerable") == true then return false end
+    local hum = m:FindFirstChildOfClass("Humanoid")
+    if not hum or hum.Health <= 0 then return false end
+    local myWorld  = tonumber(LP:GetAttribute("CurrentWorld"))
+    local mobWorld = tonumber(m:GetAttribute("WorldIndex"))
+    if myWorld and mobWorld and myWorld ~= mobWorld then return false end
+    return (m:FindFirstChild("HumanoidRootPart") or m:FindFirstChildWhichIsA("BasePart")) ~= nil
+end
+
+-- Verifica se o modelo esta dentro de LiveNPCs (inclusive subpastas por mundo)
+function G.isUnderLiveFolder(m)
+    local folder = G.getLiveFolder()
+    if not (folder and m) then return false end
+    local p = m.Parent
+    while p and p ~= folder do p = p.Parent end
+    return p == folder
+end
+
 -- HP info: retorna hp, maxhp, ratio
 local NPCBaseHP = {}
 function G.hpInfo(model)
@@ -56,14 +79,21 @@ function G.hpInfo(model)
     return hp, maxhp, ratio
 end
 
--- Lista todos os mobs vivos em LiveNPCs
+-- Lista todos os mobs validos em LiveNPCs (inclui subpastas por mundo)
 function G.getMobList()
     local folder = G.getLiveFolder()
     local out = {}
     if not folder then return out end
-    for _, m in ipairs(folder:GetChildren()) do
-        if G.isAliveModel(m) then table.insert(out, m) end
+    local function scan(container)
+        for _, child in ipairs(container:GetChildren()) do
+            if child:IsA("Model") then
+                if G.isValidMob(child) then table.insert(out, child) end
+            elseif child:IsA("Folder") then
+                scan(child)
+            end
+        end
     end
+    scan(folder)
     return out
 end
 

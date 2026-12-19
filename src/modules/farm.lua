@@ -152,6 +152,14 @@ local function init(ctx)
         if cfg.AutoTrialEnabled and (state.trialState == "FIGHTING" or state.trialState == "GOING" or state.trialState == "LOBBY") then return end
         R.resolve()
         if not R.Action then return end
+        local world = tonumber(cfg.AutoFarmWorld) or 1
+        local curWorld = tonumber(ctx.LP:GetAttribute("CurrentWorld"))
+        local visWorld = tonumber(ctx.LP:GetAttribute("VisibleIslandWorld"))
+        if (curWorld and curWorld ~= world) or (not curWorld and visWorld and visWorld ~= world) then
+            state.currentTarget = nil
+            teleportedTarget = nil
+            return
+        end
         collectYenCoins()
         equipBest()
         local hrp = G.getHRP()
@@ -162,7 +170,7 @@ local function init(ctx)
         local mob = state.currentTarget
         local maxDist = tonumber(cfg.MaxDist) or 1200
         local position = G.getModelPos(mob)
-        if not (mob and mob.Parent == G.getLiveFolder() and G.isAliveModel(mob)
+        if not (mob and G.isUnderLiveFolder(mob) and G.isValidMob(mob)
             and G.isMobSelected(mob.Name, cfg.SelectedMobs) and position
             and (position - hrp.Position).Magnitude <= maxDist) then
             mob = G.getNearestMob(cfg.SelectedMobs, maxDist)

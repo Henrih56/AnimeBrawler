@@ -592,6 +592,7 @@ local function init(ctx, farm, stars, clicker, trial, UI, state)
             returnStartedAt = nil
             blockedWorld = world
             state.travelBlockedWorld = world
+            state.travelBlockedAt = n
             warn("[Lunar Farm] Return to world " .. world .. " was not confirmed")
             return false
         end
@@ -610,15 +611,29 @@ local function init(ctx, farm, stars, clicker, trial, UI, state)
             or LP:GetAttribute("InTrialLobby") == true then
             return true
         end
-        if tonumber(LP:GetAttribute("VisibleIslandWorld")) == world then
+        local curWorld = tonumber(LP:GetAttribute("CurrentWorld"))
+        local visWorld = tonumber(LP:GetAttribute("VisibleIslandWorld"))
+        if curWorld == world or visWorld == world then
             state.postTrialReturnPending = false
             state.postEventReturnPending = false
             returnStartedAt = nil
             blockedWorld = nil
             state.travelBlockedWorld = nil
+            state.travelBlockedAt = nil
             return false
         end
-        if blockedWorld == world then return true end
+        local pendingReturn = state.postTrialReturnPending or state.postEventReturnPending
+        if curWorld == nil and visWorld == nil and not pendingReturn then
+            returnStartedAt = returnStartedAt or n
+            if n - returnStartedAt > 5 then
+                returnStartedAt = nil
+                return false
+            end
+            return true
+        end
+        if blockedWorld == world and n - (state.travelBlockedAt or 0) < 30 then
+            return true
+        end
         returnStartedAt = returnStartedAt or n
         if R.Action and n - lastReturnRequest >= 2 then
             lastReturnRequest = n
