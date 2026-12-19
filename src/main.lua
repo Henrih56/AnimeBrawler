@@ -44,6 +44,9 @@ local state = {
     lastTrialClear= 0,
     currentTarget = nil,
     needsFeed     = false,
+    redeemStatus  = "-",
+    senseStatus   = "-",
+    craftStatus   = "-",
     invCount      = 0,
     invMax        = 0,
     cachedSnapshot= nil,
@@ -78,6 +81,9 @@ local castleInit   = load("modules/castle.lua")
 local questInit    = load("modules/quest.lua")
 local snapshotInit = load("modules/snapshot.lua")
 local passiveInit  = load("modules/passive.lua")
+local redeemInit   = load("modules/redeem.lua")
+local senseInit    = load("modules/senselife.lua")
+local craftInit    = load("modules/demoncraft.lua")
 
 if type(farmInit) ~= "function" or type(starsInit) ~= "function"
     or type(clickInit) ~= "function" or type(trialInit) ~= "function" then
@@ -99,6 +105,9 @@ ctx.rift   = type(riftInit) == "function" and riftInit(ctx)
 ctx.castle = type(castleInit) == "function" and castleInit(ctx)
 ctx.quest  = type(questInit) == "function" and questInit(ctx)
 ctx.passive = type(passiveInit) == "function" and passiveInit(ctx)
+ctx.redeem  = type(redeemInit) == "function" and redeemInit(ctx)
+ctx.sense   = type(senseInit) == "function" and senseInit(ctx)
+ctx.craft   = type(craftInit) == "function" and craftInit(ctx)
 
 -- Setup snapshot listener
 if snapshot then

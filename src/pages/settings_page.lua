@@ -146,6 +146,8 @@ local function init(page, ctx, farm, stars, clicker, trial, UI, state)
         cfg.AutoCastleEnabled=false; cfg.AutoQuestEnabled=false
         cfg.FighterModeEnabled=false; cfg.AutoFeedEnabled=false
         cfg.AutoPassiveEnabled=false
+        cfg.AutoRedeemEnabled=false; cfg.AutoSenseLifeEnabled=false
+        cfg.AutoDemonCraftEnabled=false
         cfg.AutoClickerEnabled=false; cfg.RapidFireEnabled=false
         if ctx.passive then ctx.passive.cancel() end
         state.RUNNING = false

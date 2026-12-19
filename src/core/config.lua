@@ -115,6 +115,20 @@ function G.getFeedSet()
     return set
 end
 
+-- Redeem Codes
+def("AutoRedeemEnabled",  false)
+def("AutoRedeemCodes",    {})
+def("AutoRedeemDelay",    5)
+
+-- Sense Life (evento)
+def("AutoSenseLifeEnabled", false)
+def("AutoSenseLifeDelay",   30)
+
+-- Demon Craft
+def("AutoDemonCraftEnabled",  false)
+def("AutoDemonCraftRecipe",   "MantisTape")
+def("AutoDemonCraftDelay",    60)
+
 -- Auto Trial
 def("AutoTrialEnabled",      false)
 def("AutoTrialMode",         "Full Auto")

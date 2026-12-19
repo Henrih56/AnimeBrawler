@@ -42,6 +42,20 @@ local function init(ctx)
         if ok and type(result) == "table" then gachaRollVisual = result end
     end
 
+    local fusionLimit = nil
+    local limitModule = RS:FindFirstChild("FusionMaterialLimit")
+    if limitModule and limitModule:IsA("ModuleScript") then
+        local ok, result = pcall(require, limitModule)
+        if ok and type(result) == "table" then fusionLimit = result end
+    end
+
+    local gameConfig = nil
+    local configModule = RS:FindFirstChild("GameConfig")
+    if configModule and configModule:IsA("ModuleScript") then
+        local ok, result = pcall(require, configModule)
+        if ok and type(result) == "table" then gameConfig = result end
+    end
+
     if R.ActionResult then
         R.ActionResult.OnClientEvent:Connect(function(_, _, _, context)
             if context == "StarOpen" then openPending = false end
@@ -119,16 +133,45 @@ local function init(ctx)
             return
         end
 
-        local inv    = snap.Inventory
+        local inv     = snap.Inventory
         local feedSet = getFeedSet and getFeedSet() or {}
-        local uids   = {}
 
-        for _, f in ipairs(inv) do
+        local function canUse(f)
+            if type(f) ~= "table" then return false end
             local uid = tostring(f.UID or "")
-            if uid ~= "" and uid ~= targetUID and not f.Starter and not f.Equipped and not f.Locked then
-                if feedSet[tostring(f.Rarity or "Common")] then
-                    table.insert(uids, uid)
-                end
+            return uid ~= "" and uid ~= targetUID and not f.Starter and not f.Equipped
+                and not f.Locked and feedSet[tostring(f.Rarity or "Common")]
+        end
+
+        local uids = {}
+        -- O jogo so funde material suficiente para levar o alvo ao level max (FusionMaterialLimit.Pick)
+        if fusionLimit and fusionLimit.Pick and fusionLimit.XPToMax and gameConfig
+            and type(gameConfig.GetFighterXPNeeded) == "function" then
+            local target = nil
+            for _, f in ipairs(inv) do
+                if tostring(f.UID or "") == targetUID then target = f; break end
+            end
+            if not target then
+                state.feedStatus = "ERROR: target not in inventory"
+                isFeedRunning = false
+                return
+            end
+            local maxLevel = math.max(1, math.floor(tonumber(gameConfig.Game and gameConfig.Game.MaxFighterLevel) or 100))
+            local needed = fusionLimit.XPToMax(target, maxLevel, gameConfig.GetFighterXPNeeded)
+            if needed <= 0 then
+                state.feedStatus = "TARGET IS MAX LEVEL"
+                isFeedRunning = false
+                state.needsFeed = false
+                return
+            end
+            local picked = fusionLimit.Pick(inv, needed, canUse, function(f) return tonumber(f.FeedXP) or 0 end)
+            for i = #picked, 1, -1 do
+                local f = inv[picked[i]]
+                if f then table.insert(uids, tostring(f.UID)) end
+            end
+        else
+            for _, f in ipairs(inv) do
+                if canUse(f) then table.insert(uids, tostring(f.UID)) end
             end
         end
 
@@ -140,15 +183,7 @@ local function init(ctx)
         end
 
         state.feedStatus = string.format("FEEDING (%d fighters)...", #uids)
-
-        for i = 1, #uids, 10 do
-            local batch = {}
-            for j = i, math.min(i + 9, #uids) do
-                table.insert(batch, uids[j])
-            end
-            pcall(function() R.Action:FireServer("Fuse", targetUID, batch) end)
-            task.wait(0.4)
-        end
+        pcall(function() R.Action:FireServer("Fuse", targetUID, uids) end)
 
         rollsSinceFeed  = 0
         isFeedRunning   = false

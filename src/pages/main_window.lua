@@ -303,6 +303,7 @@ local function init(ctx, farm, stars, clicker, trial, UI, state)
     local riftPage    = makeSideItem("rift", "Auto Rift")
     local castlePage  = makeSideItem("castle", "Auto Castle")
     local questPage   = makeSideItem("quest", "Auto Quest")
+    local extrasPage  = makeSideItem("bolt", "Extras")
     makeSideGroup("System")
     local miscPage    = makeSideItem("settings","Settings")
     local searchEmpty=mk("TextLabel",{Visible=false,BackgroundTransparency=1,
@@ -412,6 +413,7 @@ local function init(ctx, farm, stars, clicker, trial, UI, state)
     loadPage("pages/rift_page.lua",    riftPage)
     loadPage("pages/castle_page.lua",  castlePage)
     loadPage("pages/quest_page.lua",   questPage)
+    loadPage("pages/extras_page.lua",  extrasPage)
     loadPage("pages/settings_page.lua",miscPage)
 
     searchBox:GetPropertyChangedSignal("Text"):Connect(function()
@@ -667,6 +669,9 @@ local function init(ctx, farm, stars, clicker, trial, UI, state)
     if ctx.castle then loopWhile(function() ctx.castle.step() end, 0.1) end
     if ctx.quest  then loopWhile(function() ctx.quest.step()  end, 0.1) end
     if ctx.passive then loopWhile(function() ctx.passive.step() end, 0.1) end
+    if ctx.redeem then loopWhile(function() ctx.redeem.step()  end, 0.1) end
+    if ctx.sense  then loopWhile(function() ctx.sense.step()   end, 0.1) end
+    if ctx.craft  then loopWhile(function() ctx.craft.step()   end, 0.1) end
 
     -- Camera lock
     RunService.RenderStepped:Connect(function()

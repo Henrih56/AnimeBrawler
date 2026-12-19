@@ -17,8 +17,12 @@ local R = {
     RaidResult               = nil,
     RiftAction               = nil,
     RiftResult               = nil,
-    CastleAction             = nil,
-    PassiveReroll            = nil,
+    CastleAction                = nil,
+    PassiveReroll              = nil,
+    DemonCraft                 = nil,
+    SenseLifeRemotes          = nil,
+    SenseLifeDaily            = nil,
+    SenseLifeAction           = nil,
 }
 
 local function find(parent, name, class)
@@ -65,6 +69,14 @@ function R.resolve()
     R.RiftResult                = find(gr,"RiftResult","RemoteEvent")                 or R.RiftResult
     R.CastleAction              = find(gr,"CastleAction","RemoteEvent")               or R.CastleAction
     R.PassiveReroll             = find(gr,"PassiveReroll","RemoteFunction")            or R.PassiveReroll
+    R.DemonCraft                = find(gr,"DemonCraft","RemoteFunction")              or R.DemonCraft
+
+    local sl = RS:FindFirstChild("SenseLifeRemotes")
+    if sl and sl:IsA("Folder") then
+        R.SenseLifeRemotes = sl
+        R.SenseLifeDaily   = find(sl,"DailyMissions","RemoteFunction") or R.SenseLifeDaily
+        R.SenseLifeAction  = find(sl,"Action","RemoteEvent")            or R.SenseLifeAction
+    end
 
     -- Fallback: busca em toda a RS
     if not R.Action        then R.Action        = findInRS("Action",    "RemoteEvent")   end
@@ -75,6 +87,18 @@ function R.resolve()
         R.CheckFreeAutoClickerGroup = findInRS("CheckFreeAutoClickerGroup","RemoteFunction")
     end
     if not R.PassiveReroll then R.PassiveReroll = findInRS("PassiveReroll","RemoteFunction") end
+    if not R.DemonCraft then R.DemonCraft = findInRS("DemonCraft","RemoteFunction") end
+    if not R.SenseLifeRemotes then
+        for _, d in ipairs(RS:GetDescendants()) do
+            if d:IsA("Folder") and d.Name == "SenseLifeRemotes" then
+                R.SenseLifeRemotes = d; break
+            end
+        end
+    end
+    if R.SenseLifeRemotes then
+        if not R.SenseLifeDaily then R.SenseLifeDaily = find(R.SenseLifeRemotes,"DailyMissions","RemoteFunction") end
+        if not R.SenseLifeAction then R.SenseLifeAction = find(R.SenseLifeRemotes,"Action","RemoteEvent") end
+    end
 end
 
 function R.fire(remote, ...)
