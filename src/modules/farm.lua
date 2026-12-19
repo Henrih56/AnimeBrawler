@@ -105,12 +105,13 @@ local function init(ctx)
 
     local function teleportNear(target)
         local cfg = getCFG()
-        if not cfg.AutoTeleport then return end
-        if (now() - lastTP) < (tonumber(cfg.TPDelay) or 0.08) then return end
+        if not cfg.AutoTeleport then return false end
         local hrp  = G.getHRP()
         local tpos = G.getModelPos(target)
-        if not (hrp and tpos) then return end
+        if not (hrp and tpos) then return false end
         local dist = tonumber(cfg.FarmDist) or 7
+        if (hrp.Position - tpos).Magnitude <= dist then return true end
+        if (now() - lastTP) < (tonumber(cfg.TPDelay) or 0.08) then return false end
         local ok = pcall(function()
             hrp.CFrame = CFrame.lookAt(tpos + Vector3.new(0,0,math.max(2,dist)), tpos)
         end)

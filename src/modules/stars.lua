@@ -3,6 +3,7 @@
 
 local WS = game:GetService("Workspace")
 local RS = game:GetService("ReplicatedStorage")
+local STAR_OPEN_RANGE = 12
 
 -- Stars confirmadas via Studio (GameConfig.Worlds + Workspace.PartStarAproximity)
 local STARS_OPTIONS = {
@@ -54,7 +55,7 @@ local function init(ctx)
         return ok and playing == true
     end
 
-    -- Teleporta para o Part de proximidade (servidor valida distancia)
+    -- Aproxima uma vez; aberturas seguintes não reposicionam quem já está no alcance.
     local function teleportToStarPart(opt)
         if not opt or not opt[4] then return false end
         local folder = WS:FindFirstChild("PartStarAproximity")
@@ -63,8 +64,10 @@ local function init(ctx)
         if not (part and part:IsA("BasePart")) then return false end
         local hrp = G.getHRP()
         if not hrp then return false end
-        pcall(function() hrp.CFrame = CFrame.new(part.Position + Vector3.new(0,4,0)) end)
-        return true
+        if (hrp.Position - part.Position).Magnitude <= STAR_OPEN_RANGE then return false end
+        return pcall(function()
+            hrp.CFrame = CFrame.new(part.Position + Vector3.new(0,4,0))
+        end)
     end
 
     local function getBestStar()
