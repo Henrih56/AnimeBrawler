@@ -15,6 +15,7 @@ local STARS_OPTIONS = {
     {6, "TrackerAdviceStar",   "W6 · Tracker Advice Star",  "DistrictofFunStarPart", 200000  },
     {7, "GhoulMetropolisStar", "W7 · Ghoul Star",           "DistrictofFunStarPart", 1150000 },
     {8, "NoisyCityStar",       "W8 · Bizarre Star",         "DistrictofFunStarPart", 5000000 },
+    {9, "ElbafStar",           "W9 · Giant Star",            "ElbafStarPart",          10000000},
 }
 
 local RARITY_RANK = {Common=1, Rare=2, Epic=3, Legendary=4, Mythical=5, Secret=6}

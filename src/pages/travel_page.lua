@@ -2,6 +2,7 @@
 local FALLBACK_WORLDS = {
     "Super Island", "Plant Town", "Westwall", "Vacuum World",
     "Fun District", "Tracker Advice", "Ghoul Metropolis", "Noisy City",
+    "Giant Kingdom",
 }
 local WS = game:GetService("Workspace")
 local RS = game:GetService("ReplicatedStorage")
