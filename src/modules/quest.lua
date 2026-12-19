@@ -34,13 +34,18 @@ local function init(ctx)
     local function getTargetFromGameCfg()
         resolveGameCfg()
         if not GameCfg then return nil end
-        local world = tonumber(LP:GetAttribute("CurrentWorld") or LP:GetAttribute("World") or 1) or 1
         local snap  = state.cachedSnapshot
         if not snap then return nil end
+        local world = tonumber(LP:GetAttribute("VisibleIslandWorld")
+            or LP:GetAttribute("CurrentWorld")
+            or snap.CurrentWorld
+            or LP:GetAttribute("World")
+            or snap.World)
+        if not world or world % 1 ~= 0 then return nil end
         local prog = (snap.IslandQuestProgress or {})[tostring(world)] or {}
         if not prog.Active then return nil end
         local quests = GameCfg.IslandQuests
-        if not (quests and quests[world]) then return nil end
+        if not (GameCfg.Worlds and GameCfg.Worlds[world] and quests and quests[world]) then return nil end
         local mission = (quests[world].Missions or {})[(tonumber(prog.Completed) or 0) + 1]
         if not mission then return nil end
         for _, obj in ipairs(mission.Objectives or {}) do

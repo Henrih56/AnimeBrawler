@@ -542,7 +542,7 @@ local function init(ctx, farm, stars, clicker, trial, UI, state)
         elseif cfg.AutoStarsEnabled then
             world = tonumber(cfg.AutoStarsWorld)
         end
-        if not world or world % 1 ~= 0 or world < 1 or world > 8 then
+        if not world or world % 1 ~= 0 or world < 1 or world > (ctx.maxWorld or 9) then
             state.postTrialReturnPending = false
             state.postEventReturnPending = false
             returnStartedAt = nil

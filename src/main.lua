@@ -57,6 +57,7 @@ local state = {
 local ctx = {
     getCFG  = Config.getCFG,
     saveUI  = Config.saveUI,
+    maxWorld = Config.MAX_WORLD,
     now     = Utils.now,
     game    = Game,
     remotes = Remotes,

@@ -5,6 +5,8 @@ local G = {}
 local HttpService = game:GetService("HttpService")
 local UI_SETTINGS_FILE = "LunarFarmUI.json"
 
+G.MAX_WORLD = 9
+
 function G.getCFG()
     local g = (type(getgenv) == "function" and getgenv()) or _G
     if type(g.LunarFarm) ~= "table" then g.LunarFarm = {} end

@@ -7,14 +7,16 @@ local function init(page, ctx, farm, starsModule, clicker, trial, UI, state)
     local LP      = ctx.LP
     local T, F    = UI.T, UI.F
     local mk      = UI.mk
+    local maxWorld = ctx.maxWorld or 9
 
     -- ── Auto Stars ──────────────────────────────────────────────────
     local _, mainBody = UI.makeSection(page, "Auto Stars", "rbxassetid://6031068426")
     UI.makeToggle(mainBody, "Enabled",   "AutoStarsEnabled", "Automatically opens stars", getCFG)
     UI.makeToggle(mainBody, "Fast Stars", "AutoStarsFastEnabled", "Uses the official Fast Open benefit when owned", getCFG)
     UI.makeSlider(mainBody, "Delay (s)", "AutoStarsDelay",   0.3, 10, 0.1, 1, "", getCFG)
-    local _, setStarWorld = UI.makeSlider(mainBody, "Star World (1-9)", "AutoStarsWorld",
-        1, 9, 1, 0, "World to open stars in", getCFG)
+    local _, setStarWorld = UI.makeSlider(mainBody,
+        string.format("Star World (1-%d)", maxWorld), "AutoStarsWorld",
+        1, maxWorld, 1, 0, "World to open stars in", getCFG)
 
     -- ── Selecionar Star ─────────────────────────────────────────────
     local _, selBody = UI.makeSection(page, "Select Star", "rbxassetid://6031068426")
